@@ -12,6 +12,7 @@ export function sidebarGroups(locale: Locale, dict: Dictionary): SidebarGroup[] 
     {
       items: [
         { href: withLocale(locale, "/"), label: dict.nav.home, icon: "🏠", tint: "#7b5cff" },
+        { href: withLocale(locale, "/random"), label: dict.engage.random, icon: "🎲", tint: "#22d3ee", external: true },
         ...COLLECTIONS.map((k) => ({ href: withLocale(locale, `/c/${k}`), label: c.collections[k], icon: CATEGORY_ICON[k], tint: CATEGORY_TINT[k] })),
       ],
     },

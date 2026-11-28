@@ -278,6 +278,10 @@ export type Database = {
       game_profiles: Table<GameProfileRow, never, never>;
       game_best_scores: Table<GameBestScoreRow, never, never>;
       game_recent: Table<{ user_id: string; game_key: string; played_at: string }, never, never>;
+      game_favorites: Table<{ user_id: string; game_key: string; created_at: string }, never, never>;
+      game_ratings: Table<{ user_id: string; game_key: string; value: number; created_at: string }, never, never>;
+      game_play_stats: Table<{ user_id: string; game_key: string; minutes: number; last_played: string }, never, never>;
+      game_streaks: Table<{ user_id: string; current: number; best: number; last_day: string | null }, never, never>;
       game_score_events: Table<GameScoreEventRow, never, never>;
       arcade_picks: Table<ArcadePickRow, Omit<ArcadePickRow, "created_at">, never>;
       arcade_hidden: Table<
@@ -336,7 +340,17 @@ export type Database = {
     };
     Functions: {
       submit_game_score: { Args: { p_game: string; p_score: number; p_duration_ms: number }; Returns: unknown };
-      claim_arcade_minute: { Args: Record<string, never>; Returns: unknown };
+      claim_arcade_minute: { Args: Record<string, never> | { p_key: string }; Returns: unknown };
+      toggle_favorite: { Args: { p_key: string }; Returns: boolean };
+      rate_game: { Args: { p_key: string; p_value: number }; Returns: undefined };
+      game_rating: { Args: { p_key: string }; Returns: unknown };
+      top_rated_games: { Args: { p_limit?: number }; Returns: { game_key: string; up: number; down: number }[] };
+      claim_daily_bonus: { Args: Record<string, never>; Returns: unknown };
+      badge_stats: { Args: { p_user: string }; Returns: unknown };
+      game_guild_of_week: {
+        Args: Record<string, never>;
+        Returns: { guild_id: string; name: string; tag: string; color: string; image_url: string | null; xp: number; week_start: string }[];
+      };
       touch_recent_game: { Args: { p_key: string }; Returns: undefined };
       set_game_rank_system: { Args: { p_system: string }; Returns: undefined };
       my_game_stats: { Args: Record<string, never>; Returns: unknown };

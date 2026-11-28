@@ -109,7 +109,7 @@ export async function getArcadeCatalog(sid: string): Promise<ArcadeGame[]> {
       if (!/^[a-z0-9-]+$/.test(it.namespace) || it.namespace.startsWith("gd-") || it.namespace.startsWith("pg-") || !it.banner_image?.startsWith("https://img.gamepix.com/")) continue;
       seen.add(it.namespace);
       const banner = it.banner_image.replace(/\?w=\d+/, "?w=480");
-      const icon = String(it.image ?? "").replace(/\?w=\d+/, "?w=400");
+      const icon = String(it.image ?? "").replace(/\?w=\d+/, "?w=300");
       out.push({
         source: "gpx",
         id: it.namespace,

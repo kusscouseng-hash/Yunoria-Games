@@ -6,12 +6,15 @@ export type ArcadeClaim =
   | { ok: true; xp: number; todayArcade: number; cap: number; capped: boolean }
   | { ok: false; error: "signin" | "too_fast" | "generic" };
 
-/** Eine Minute Spielzeit melden – die Datenbank prüft Tempo und Tageslimit (30 XP). */
-export async function claimArcadeMinute(): Promise<ArcadeClaim> {
+/** Eine Minute Spielzeit melden – die Datenbank prüft Tempo und Tageslimit; mit Spielname auch für die Statistik. */
+export async function claimArcadeMinute(gameKey?: string): Promise<ArcadeClaim> {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims?.sub) return { ok: false, error: "signin" };
-  const { data, error } = await supabase.rpc("claim_arcade_minute");
+  const key = gameKey && /^[a-z0-9:-]{1,80}$/.test(gameKey) ? gameKey : null;
+  let { data, error } = key ? await supabase.rpc("claim_arcade_minute", { p_key: key }) : await supabase.rpc("claim_arcade_minute");
+  // Falls Migration G5 noch fehlt: ohne Spielname
+  if (key && error && /function|schema cache/i.test(error.message)) ({ data, error } = await supabase.rpc("claim_arcade_minute"));
   if (error || !data) return { ok: false, error: error?.message?.includes("too_fast") ? "too_fast" : "generic" };
   const d = data as { xp: number; today_arcade: number; cap: number; capped: boolean };
   return { ok: true, xp: d.xp, todayArcade: d.today_arcade, cap: d.cap, capped: d.capped };
@@ -24,4 +27,38 @@ export async function recordRecentGame(key: string): Promise<void> {
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims?.claims?.sub) return;
   await supabase.rpc("touch_recent_game", { p_key: key });
+}
+
+// ------------------------------------------------------------ Favoriten & Bewertungen
+
+const KEY_RE = /^[a-z0-9:-]{1,80}$/;
+
+/** Favorit an/aus. Gibt den neuen Zustand zurück (null = nicht angemeldet/Fehler). */
+export async function toggleFavorite(key: string): Promise<boolean | null> {
+  if (!KEY_RE.test(key)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("toggle_favorite", { p_key: key });
+  return error ? null : Boolean(data);
+}
+
+export type RatingSummary = { up: number; down: number; mine: number };
+
+/** Daumen hoch (1), runter (-1), zurücknehmen (0). Gibt die neuen Zahlen zurück. */
+export async function rateGame(key: string, value: -1 | 0 | 1): Promise<RatingSummary | null> {
+  if (!KEY_RE.test(key)) return null;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("rate_game", { p_key: key, p_value: value });
+  if (error) return null;
+  const { data } = await supabase.rpc("game_rating", { p_key: key });
+  return (data as RatingSummary) ?? null;
+}
+
+// ------------------------------------------------------------ Tägliche Belohnung
+
+export type DailyResult = { claimed: boolean; streak: number; best: number; xp: number } | null;
+
+export async function claimDailyBonus(): Promise<DailyResult> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("claim_daily_bonus");
+  return error ? null : (data as DailyResult);
 }

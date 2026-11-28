@@ -77,7 +77,7 @@ export function ArcadePlayer({
       if (active < 60) return;
       active = 0;
       busy = true;
-      const r = await claimArcadeMinute();
+      const r = await claimArcadeMinute(gameKey);
       busy = false;
       if (!r.ok) {
         if (r.error === "signin") stopped = true;
@@ -90,7 +90,7 @@ export function ArcadePlayer({
       }
     }, 5000);
     return () => window.clearInterval(id);
-  }, [loaded, signedIn, t.xpGained, t.capReached]);
+  }, [loaded, signedIn, gameKey, t.xpGained, t.capReached]);
 
   function accept() {
     try {

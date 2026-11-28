@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { BadgesCard } from "@/components/engage/badge-list";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -86,6 +87,10 @@ async function Profile({ locale, dict, params }: { locale: Locale; dict: Diction
       </Card>
 
       <GuildCard guild={guild} locale={locale} dict={dict} />
+
+      <Suspense fallback={null}>
+        <BadgesCard userId={p.id} dict={dict} />
+      </Suspense>
 
       {VISIBLE_GAMES.length > 0 && (
       <Card className="p-5">

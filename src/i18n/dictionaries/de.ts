@@ -3,6 +3,9 @@ import type { Dictionary } from "./en";
 /** Deutsche Texte. TypeScript meldet einen Fehler, wenn ein Schlüssel aus en.ts fehlt. */
 export const de: Dictionary = {
   meta: {
+    tagline: "Kostenlose Online-Spiele",
+    playFree: "Spiele {title} kostenlos im Browser – ohne Download. Sammle XP, steig im Level auf und tritt mit deiner Gilde an.",
+    categoryDesc: "Die besten kostenlosen {cat}-Spiele online – ohne Download, auf Handy, Tablet und PC.",
     description:
       "Kostenlose Browser-Spiele mit Leveln, Rängen, Gilden und Wochen-Ranglisten – für Handy, Tablet und PC.",
   },
@@ -137,6 +140,60 @@ export const de: Dictionary = {
       generic: "Etwas ist schiefgelaufen. Bitte versuch es nochmal.",
     },
   },
+  engage: {
+    favorite: "Favorit",
+    unfavorite: "Ist Favorit",
+    like: "Gefällt mir",
+    dislike: "Nicht meins",
+    share: "Teilen",
+    copied: "Link kopiert!",
+    signInToUse: "Melde dich an, um das zu nutzen",
+    favoritesRow: "Deine Favoriten",
+    topRatedRow: "Am besten bewertet",
+    dailyTitle: "Tagesbonus",
+    dailyClaim: "+{xp} XP abholen",
+    dailyClaimed: "Abgeholt! Morgen gibt es +{xp} XP",
+    dailyStreak: "{n} Tage in Folge",
+    dailyBest: "Rekord: {n} Tage",
+    dailyGot: "+{xp} XP!",
+    badgesTitle: "Abzeichen",
+    badgeNext: "Nächstes: {goal}",
+    badgeDone: "Ganz geschafft!",
+    tiers: {
+      bronze: "Bronze",
+      silver: "Silber",
+      gold: "Gold",
+    },
+    guildOfWeek: "Gilde der Woche",
+    guildOfWeekText: "Meiste XP letzte Woche: {xp} XP",
+    random: "Zufallsspiel",
+    badges: {
+      explorer: {
+        name: "Entdecker",
+        goal: "Spiele {n} verschiedene Spiele",
+      },
+      marathon: {
+        name: "Marathon",
+        goal: "Spiele insgesamt {n} Minuten",
+      },
+      streak: {
+        name: "Feuer",
+        goal: "Schaffe {n} Tage in Folge",
+      },
+      collector: {
+        name: "Sammler",
+        goal: "Speichere {n} Favoriten",
+      },
+      critic: {
+        name: "Kritiker",
+        goal: "Bewerte {n} Spiele",
+      },
+      team: {
+        name: "Teamplayer",
+        goal: "Tritt einer Gilde bei",
+      },
+    },
+  },
   browse: {
     stage: {
       zoom: "Spielgröße",
@@ -148,6 +205,7 @@ export const de: Dictionary = {
     prev: "Zur\u00fcck",
     next: "Weiter",
     recentRow: "Zuletzt gespielt",
+    pagesLabel: "Seiten",
     allRow: "Alle Spiele",
     categoriesTitle: "Kategorien",
     original: "Original",

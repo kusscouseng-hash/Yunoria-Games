@@ -26,12 +26,14 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, dict } = await getDictionary();
   return {
-    title: { default: siteConfig.name, template: `%s · ${siteConfig.name}` },
+    metadataBase: new URL(siteConfig.url),
+    title: { default: `${siteConfig.name} – ${dict.meta.tagline}`, template: `%s · ${siteConfig.name}` },
     description: dict.meta.description,
-    alternates: {
-      languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])),
-    },
-    openGraph: { locale },
+    applicationName: siteConfig.name,
+    alternates: { canonical: `/${locale}` },
+    openGraph: { locale, siteName: siteConfig.name, type: "website", images: [{ url: "/icon.png", width: 512, height: 512 }] },
+    twitter: { card: "summary" },
+    appleWebApp: { capable: true, title: siteConfig.name, statusBarStyle: "black-translucent" },
   };
 }
 

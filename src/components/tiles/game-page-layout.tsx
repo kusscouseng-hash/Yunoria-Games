@@ -24,8 +24,11 @@ export function GamePageLayout({
   recommendedTitle,
   originalLabel,
   stageLabels,
+  actions,
   children,
 }: {
+  /** Knöpfe unter dem Spiel (Favorit, Bewertung, Teilen) */
+  actions?: ReactNode;
   tile: Tile;
   subtitle: string;
   player: ReactNode;
@@ -60,6 +63,7 @@ export function GamePageLayout({
           >
             {player}
           </PlayerStage>
+          {actions && <div className="mt-3">{actions}</div>}
         </div>
         <aside aria-label={recommendedTitle}>
           <h2 className="mb-2.5 text-sm font-bold uppercase tracking-wider text-subtle">{recommendedTitle}</h2>

@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArcadePlayer } from "@/components/arcade/arcade-player";
+import { GameActions } from "@/components/arcade/game-actions";
+import { siteConfig } from "@/config/site";
+import type { RatingSummary } from "@/lib/arcade/actions";
+import { createClient } from "@/lib/supabase/server";
 import { GamePageLayout, recommend } from "@/components/tiles/game-page-layout";
 import { TileRow } from "@/components/tiles/tile-grids";
 import { withLocale, type Locale } from "@/i18n/config";
@@ -37,10 +41,19 @@ async function findGame(locale: Locale, id: string) {
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/arcade/[game]">): Promise<Metadata> {
   const { game } = await params;
-  const { locale } = await getDictionary();
+  const { locale, dict } = await getDictionary();
   const found = await findGame(locale, game);
   if (!found) return {};
-  return { title: found.tile.title, description: found.tile.description || undefined };
+  const t = found.tile;
+  const description = (t.description || dict.meta.playFree.replace("{title}", t.title)).slice(0, 300);
+  const path = `/${locale}/arcade/${t.game.id}`;
+  return {
+    title: t.title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { type: "website", url: path, title: t.title, description, images: [{ url: t.cover, alt: t.title }] },
+    twitter: { card: "summary_large_image", title: t.title, description, images: [t.cover] },
+  };
 }
 
 export default function ArcadeGamePage({ params }: PageProps<"/[lang]/arcade/[game]">) {
@@ -71,6 +84,11 @@ async function GameBody({ params }: { params: PageProps<"/[lang]/arcade/[game]">
       recommendedTitle={b.recommended}
       originalLabel={b.original}
       stageLabels={b.stage}
+      actions={
+        <Suspense fallback={<div className="h-9" />}>
+          <Actions game={tile.game} locale={locale} dict={dict} />
+        </Suspense>
+      }
     >
       {tile.description && (
         <section className="max-w-3xl rounded-2xl border border-border bg-surface p-5">
@@ -89,6 +107,40 @@ async function GameBody({ params }: { params: PageProps<"/[lang]/arcade/[game]">
         originalLabel={b.original}
       />
     </GamePageLayout>
+  );
+}
+
+/** Favorit, Daumen und Teilen – mit dem Stand des angemeldeten Spielers */
+async function Actions({ game, locale, dict }: { game: ArcadeGame; locale: Locale; dict: Dictionary }) {
+  const g = dict.engage;
+  const key = game.id.toLowerCase();
+  const here = withLocale(locale, `/arcade/${game.id}`);
+  const user = await getCurrentUser();
+  const supabase = await createClient();
+  const [ratingRes, favRes] = await Promise.all([
+    supabase.rpc("game_rating", { p_key: key }),
+    user ? supabase.from("game_favorites").select("game_key").eq("user_id", user.id).eq("game_key", key).maybeSingle() : null,
+  ]);
+  const rating = (ratingRes.data as RatingSummary | null) ?? { up: 0, down: 0, mine: 0 };
+  return (
+    <GameActions
+      gameKey={key}
+      title={game.title}
+      url={`${siteConfig.url}${here}`}
+      signedIn={Boolean(user)}
+      loginHref={`${withLocale(locale, "/login")}?next=${encodeURIComponent(here)}`}
+      initialFav={Boolean(favRes?.data)}
+      initialRating={rating}
+      labels={{
+        favorite: g.favorite,
+        unfavorite: g.unfavorite,
+        like: g.like,
+        dislike: g.dislike,
+        share: g.share,
+        copied: g.copied,
+        signInToUse: g.signInToUse,
+      }}
+    />
   );
 }
 
@@ -114,9 +166,9 @@ async function Player({ game, locale, dict }: { game: ArcadeGame; locale: Locale
       privacyUrl={provider.privacyUrl}
       t={{
         consentTitle: t.consentTitle,
-        consentText: t.consentText.replace("{provider}", provider.name),
+        consentText: t.consentText.replaceAll("{provider}", provider.name),
         consentButton: t.consentButton,
-        privacyLink: t.privacyLink.replace("{provider}", provider.name),
+        privacyLink: t.privacyLink.replaceAll("{provider}", provider.name),
         xpInfo: t.xpInfo,
         xpGained: t.xpGained,
         capReached: t.capReached,

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { BadgesCard } from "@/components/engage/badge-list";
 import { ActivityCalendar } from "@/components/profile/activity-calendar";
 import { GuildCard } from "@/components/guilds/guild-card";
 import { guildTagsFor } from "@/lib/guilds/queries";
@@ -185,6 +186,11 @@ async function AccountDetails({
           <Button type="submit">{a.saveSystem}</Button>
         </form>
       </Card>
+
+      {/* Abzeichen */}
+      <Suspense fallback={null}>
+        <BadgesCard userId={user.id} dict={dict} />
+      </Suspense>
 
       {/* Gilde */}
       <Suspense fallback={null}>

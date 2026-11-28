@@ -4,6 +4,8 @@ import { Avatar } from "@/components/community/avatar";
 import { GuildEmblem } from "@/components/guilds/guild-tag";
 import { Mosaic, TileRow } from "@/components/tiles/tile-grids";
 import { ButtonLink } from "@/components/ui/button";
+import { DailyBonus } from "@/components/engage/daily-bonus";
+import { GuildOfWeek } from "@/components/engage/guild-of-week";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { withLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -29,7 +31,9 @@ export default async function HomePage() {
   const b = dict.browse;
   const data = await allTiles(locale);
   const featured = data.arcade.filter((t) => t.kind === "arcade" && t.featured);
-  const top = data.all.filter((t) => !(t.kind === "arcade" && t.featured)).slice(0, 12);
+  const top = data.all
+    .filter((t) => !(t.kind === "arcade" && t.featured))
+    .slice(0, 12);
 
   return (
     <div className="w-full space-y-9 px-4 py-5 sm:px-6">
@@ -66,6 +70,9 @@ export default async function HomePage() {
       <Suspense fallback={null}>
         <RecentRow locale={locale} dict={dict} />
       </Suspense>
+      <Suspense fallback={null}>
+        <FavoritesRow locale={locale} dict={dict} />
+      </Suspense>
 
       {featured.length > 0 && (
         <TileRow
@@ -92,6 +99,9 @@ export default async function HomePage() {
         tiles={top}
         originalLabel={b.original}
       />
+      <Suspense fallback={null}>
+        <TopRatedRow locale={locale} dict={dict} />
+      </Suspense>
       <TileRow
         title={b.newRow}
         icon={CATEGORY_ICON.new}
@@ -129,8 +139,16 @@ export default async function HomePage() {
             </span>
             {b.allRow}
           </h2>
-          {/* Höchstens 400, damit die Startseite schnell bleibt – alle Spiele gibt es unter den Kategorien */}
-          <Mosaic tiles={data.all.slice(12, 412)} originalLabel={b.original} />
+          {/* Höchstens 120, damit die Startseite schnell lädt – alle Spiele gibt es seitenweise unter „Beliebt“ */}
+          <Mosaic tiles={data.all.slice(12, 132)} originalLabel={b.original} />
+          <div className="mt-5 text-center">
+            <ButtonLink
+              href={withLocale(locale, "/c/popular")}
+              variant="secondary"
+            >
+              {b.showAll} →
+            </ButtonLink>
+          </div>
         </section>
       )}
 
@@ -174,7 +192,10 @@ async function RecentRow({
   if (!data?.length) return null;
   const { arcade } = await allTiles(locale);
   const byKey = new Map(
-    arcade.map((t) => [t.kind === "arcade" ? t.game.id.toLowerCase() : t.key, t]),
+    arcade.map((t) => [
+      t.kind === "arcade" ? t.game.id.toLowerCase() : t.key,
+      t,
+    ]),
   );
   const tiles = data
     .map((r) => byKey.get(r.game_key))
@@ -185,6 +206,96 @@ async function RecentRow({
       title={b.recentRow}
       icon="🕹️"
       tint="#38bdf8"
+      showAll={b.showAll}
+      prevLabel={b.prev}
+      nextLabel={b.next}
+      tiles={tiles}
+      originalLabel={b.original}
+    />
+  );
+}
+
+/** Heute und gestern als JJJJ-MM-TT in deutscher Zeit (wie die Datenbank rechnet) */
+function berlinDays() {
+  const fmt = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+  const now = Date.now();
+  return { todayStr: fmt(new Date(now)), yesterdayStr: fmt(new Date(now - 864e5)) };
+}
+
+/** Spiel-Schlüssel (aus der Datenbank) → Kacheln aus dem Katalog */
+async function tilesForKeys(locale: Locale, keys: string[]) {
+  const { arcade } = await allTiles(locale);
+  const byKey = new Map(
+    arcade.map((t) => [
+      t.kind === "arcade" ? t.game.id.toLowerCase() : t.key,
+      t,
+    ]),
+  );
+  return keys
+    .map((k) => byKey.get(k))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
+}
+
+/** „Deine Favoriten“ – nur angemeldet */
+async function FavoritesRow({
+  locale,
+  dict,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+}) {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("game_favorites")
+    .select("game_key")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (!data?.length) return null;
+  const tiles = await tilesForKeys(
+    locale,
+    data.map((r) => r.game_key),
+  );
+  const b = dict.browse;
+  return (
+    <TileRow
+      title={dict.engage.favoritesRow}
+      icon="❤️"
+      tint="#f472b6"
+      showAll={b.showAll}
+      prevLabel={b.prev}
+      nextLabel={b.next}
+      tiles={tiles}
+      originalLabel={b.original}
+    />
+  );
+}
+
+/** „Am besten bewertet“ – erscheint, sobald genug Stimmen da sind */
+async function TopRatedRow({
+  locale,
+  dict,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+}) {
+  const { data } = await createPublicClient().rpc("top_rated_games", {
+    p_limit: 20,
+  });
+  if (!data?.length) return null;
+  const tiles = await tilesForKeys(
+    locale,
+    data.map((r) => r.game_key),
+  );
+  if (tiles.length < 3) return null;
+  const b = dict.browse;
+  return (
+    <TileRow
+      title={dict.engage.topRatedRow}
+      icon="👍"
+      tint="#34d399"
       showAll={b.showAll}
       prevLabel={b.prev}
       nextLabel={b.next}
@@ -227,53 +338,81 @@ async function MyStrip({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const stats = (data ?? {}) as { today_xp?: number; daily_cap?: number };
   const today = stats.today_xp ?? 0;
   const cap = stats.daily_cap ?? 200;
+  // Tagesbonus-Serie: zählt nur, wenn zuletzt heute oder gestern abgeholt (deutsche Zeit)
+  const { data: st } = await supabase
+    .from("game_streaks")
+    .select("current, best, last_day")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  const { todayStr, yesterdayStr } = berlinDays();
+  const claimedToday = st?.last_day === todayStr;
+  const alive = claimedToday || st?.last_day === yesterdayStr;
+  const g = dict.engage;
   return (
-    <Link
-      href={withLocale(locale, "/account")}
-      className="grid items-center gap-3 rounded-2xl border border-border bg-surface p-3 transition-colors hover:border-border-strong sm:grid-cols-[auto_1fr_1fr] sm:gap-5 sm:p-4"
-    >
-      <div className="flex items-center gap-3">
-        <Avatar
-          url={user.avatarUrl}
-          name={user.username}
-          size={44}
-          className="border-2 border-accent/60"
-        />
-        <div className="min-w-0">
-          <p className="truncate font-bold">{user.username}</p>
-          <p className="text-xs font-semibold text-accent-hover">
-            {GAME_RANK_SYSTEMS[user.gameRankSystem].label} · {rank.current.name}
+    <div className="grid gap-3 rounded-2xl border border-border bg-surface p-3 sm:p-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-center xl:gap-5">
+      <Link
+        href={withLocale(locale, "/account")}
+        className="grid items-center gap-3 rounded-xl transition-opacity hover:opacity-90 sm:grid-cols-[auto_1fr_1fr] sm:gap-5"
+      >
+        <div className="flex items-center gap-3">
+          <Avatar
+            url={user.avatarUrl}
+            name={user.username}
+            size={44}
+            className="border-2 border-accent/60"
+          />
+          <div className="min-w-0">
+            <p className="truncate font-bold">{user.username}</p>
+            <p className="text-xs font-semibold text-accent-hover">
+              {GAME_RANK_SYSTEMS[user.gameRankSystem].label} ·{" "}
+              {rank.current.name}
+            </p>
+          </div>
+        </div>
+        <div>
+          <div className="flex justify-between text-xs text-muted">
+            <span className="font-bold text-foreground">Lv. {lvl.level}</span>
+            <span>
+              {lvl.xpForNext - lvl.xpIntoLevel} XP → Lv. {lvl.level + 1}
+            </span>
+          </div>
+          <ProgressBar
+            className="mt-1.5"
+            value={lvl.xpIntoLevel}
+            max={lvl.xpForNext}
+            label={dict.auth.account.level}
+          />
+        </div>
+        <div>
+          <p className="text-xs text-muted">
+            {t.todayXp
+              .replace("{today}", String(today))
+              .replace("{cap}", String(cap))}
           </p>
+          <ProgressBar
+            className="mt-1.5"
+            value={today}
+            max={cap}
+            label={t.gameXp}
+          />
         </div>
-      </div>
-      <div>
-        <div className="flex justify-between text-xs text-muted">
-          <span className="font-bold text-foreground">Lv. {lvl.level}</span>
-          <span>
-            {lvl.xpForNext - lvl.xpIntoLevel} XP → Lv. {lvl.level + 1}
-          </span>
-        </div>
-        <ProgressBar
-          className="mt-1.5"
-          value={lvl.xpIntoLevel}
-          max={lvl.xpForNext}
-          label={dict.auth.account.level}
+      </Link>
+      <div className="border-t border-border pt-3 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
+        <DailyBonus
+          claimedToday={claimedToday}
+          streak={alive ? (st?.current ?? 0) : 0}
+          best={st?.best ?? 0}
+          labels={{
+            title: g.dailyTitle,
+            claim: g.dailyClaim,
+            claimed: g.dailyClaimed,
+            streak: g.dailyStreak,
+            best: g.dailyBest,
+            got: g.dailyGot,
+          }}
         />
       </div>
-      <div>
-        <p className="text-xs text-muted">
-          {t.todayXp
-            .replace("{today}", String(today))
-            .replace("{cap}", String(cap))}
-        </p>
-        <ProgressBar
-          className="mt-1.5"
-          value={today}
-          max={cap}
-          label={t.gameXp}
-        />
-      </div>
-    </Link>
+    </div>
   );
 }
 
@@ -343,6 +482,9 @@ async function TopGuilds({
   return (
     <div className="rounded-2xl border border-border bg-surface p-5">
       <h2 className="text-lg font-black">{t.topGuilds}</h2>
+      <div className="mt-3">
+        <GuildOfWeek locale={locale} dict={dict} />
+      </div>
       {rows.length === 0 ? (
         <p className="mt-4 text-sm text-muted">{t.noScores}</p>
       ) : (

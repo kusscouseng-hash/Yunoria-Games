@@ -1,6 +1,9 @@
 /** English texts (default language). Every other language must have the same keys. */
 export const en = {
   meta: {
+    tagline: "Free online games",
+    playFree: "Play {title} for free in your browser – no download. Earn XP, level up and compete with your guild on Yunoria Games.",
+    categoryDesc: "Play the best free {cat} games online – no download, on phone, tablet and PC.",
     description:
       "Free browser games with levels, ranks, guilds and weekly leaderboards – on phone, tablet and PC.",
   },
@@ -135,6 +138,60 @@ export const en = {
       generic: "Something went wrong. Please try again.",
     },
   },
+  engage: {
+    favorite: "Favorite",
+    unfavorite: "Favorited",
+    like: "I like it",
+    dislike: "Not for me",
+    share: "Share",
+    copied: "Link copied!",
+    signInToUse: "Sign in to use this",
+    favoritesRow: "Your favorites",
+    topRatedRow: "Top rated by players",
+    dailyTitle: "Daily bonus",
+    dailyClaim: "Claim +{xp} XP",
+    dailyClaimed: "Claimed! Come back tomorrow for +{xp} XP",
+    dailyStreak: "{n}-day streak",
+    dailyBest: "Best: {n} days",
+    dailyGot: "+{xp} XP!",
+    badgesTitle: "Badges",
+    badgeNext: "Next: {goal}",
+    badgeDone: "Maxed out!",
+    tiers: {
+      bronze: "Bronze",
+      silver: "Silver",
+      gold: "Gold",
+    },
+    guildOfWeek: "Guild of the week",
+    guildOfWeekText: "Most XP last week: {xp} XP",
+    random: "Random game",
+    badges: {
+      explorer: {
+        name: "Explorer",
+        goal: "Play {n} different games",
+      },
+      marathon: {
+        name: "Marathon",
+        goal: "Play {n} minutes in total",
+      },
+      streak: {
+        name: "On fire",
+        goal: "Reach a {n}-day streak",
+      },
+      collector: {
+        name: "Collector",
+        goal: "Save {n} favorites",
+      },
+      critic: {
+        name: "Critic",
+        goal: "Rate {n} games",
+      },
+      team: {
+        name: "Team player",
+        goal: "Join a guild",
+      },
+    },
+  },
   browse: {
     stage: {
       zoom: "Game size",
@@ -146,6 +203,7 @@ export const en = {
     prev: "Back",
     next: "More",
     recentRow: "Recently played",
+    pagesLabel: "Pages",
     allRow: "All games",
     categoriesTitle: "Categories",
     original: "Original",

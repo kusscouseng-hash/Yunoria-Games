@@ -26,7 +26,7 @@ async function Results({ locale, dict, searchParams }: { locale: Locale; dict: D
   const b = dict.browse;
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 60) : "";
-  const hits = searchTiles((await allTiles(locale)).all, q);
+  const hits = searchTiles((await allTiles(locale)).all, q).slice(0, 120);
   return (
     <>
       <h1 className="mb-1 text-2xl font-black tracking-tight">{q ? b.resultsFor.replace("{q}", q) : b.searchTitle}</h1>

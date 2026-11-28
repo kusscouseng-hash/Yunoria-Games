@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GuildOfWeek } from "@/components/engage/guild-of-week";
 import { GuildEmblem, GuildTag } from "@/components/guilds/guild-tag";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -35,6 +36,11 @@ export default async function GuildsPage({ searchParams }: PageProps<"/[lang]/gu
           🏆 {t.title} →
         </Link>
       </div>
+      <Suspense fallback={null}>
+        <div className="mt-6 max-w-md empty:hidden">
+          <GuildOfWeek locale={locale} dict={dict} />
+        </div>
+      </Suspense>
       <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-2xl bg-surface" />}>
         <Board locale={locale} dict={dict} searchParams={searchParams} />
       </Suspense>

@@ -44,6 +44,16 @@ export async function SiteHeader() {
         </form>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* 🎲 Zufallsspiel – normaler Link (kein Vorladen), damit jedes Mal neu gewürfelt wird */}
+          <a
+            href={withLocale(locale, "/random")}
+            title={dict.engage.random}
+            aria-label={dict.engage.random}
+            className="hidden h-10 items-center gap-2 rounded-full border border-border bg-surface px-3 text-sm font-bold transition-colors hover:border-accent sm:flex"
+          >
+            <span aria-hidden="true" className="text-lg">🎲</span>
+            <span className="hidden lg:inline">{dict.engage.random}</span>
+          </a>
           <Suspense fallback={<LoginButton locale={locale} loginLabel={dict.nav.login} />}>
             <UserNav locale={locale} loginLabel={dict.nav.login} accountLabel={dict.auth.userMenu} />
           </Suspense>

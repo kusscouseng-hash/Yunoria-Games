@@ -82,8 +82,6 @@ export async function getGameDistributionCatalog(): Promise<ArcadeGame[]> {
   cacheLife("hours");
   const out: ArcadeGame[] = [];
   const seen = new Set<string>();
-  const now = Date.now();
-  let rank = 0;
   for (let page = 1; page <= PAGES; page++) {
     let items: FeedItem[];
     try {
@@ -97,7 +95,6 @@ export async function getGameDistributionCatalog(): Promise<ArcadeGame[]> {
     }
     if (!Array.isArray(items) || items.length === 0) break;
     for (const it of items) {
-      rank++;
       const md5 = String(it?.Md5 ?? "");
       if (!/^[0-9a-f]{32}$/.test(md5) || seen.has(md5) || it.Type !== "html5") continue;
       const cat = (it.Category ?? []).map((c) => TO_SITE[c]).find(Boolean) ?? guessCategory(`${(it.Category ?? []).join(" ")} ${it.Title ?? ""}`);
@@ -120,10 +117,12 @@ export async function getGameDistributionCatalog(): Promise<ArcadeGame[]> {
         height: Number(it.Height) || 600,
         banner,
         icon,
-        // Der Katalog kommt nach Neuheit sortiert, hat aber kein Datum – Reihenfolge als Ersatz
-        published: now - rank * 60_000,
+        // Der Katalog hat kein Datum → nicht unter „Neu“ (die Reihenfolge des Feeds schwankt)
+        published: 0,
       });
     }
   }
-  return out;
+  // Feste Reihenfolge: der Feed liefert bei jedem Abruf leicht anders sortiert, das würde
+  // zwischen vorgerenderter Seite und Nachladen zu unterschiedlichen Reihen führen
+  return out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
