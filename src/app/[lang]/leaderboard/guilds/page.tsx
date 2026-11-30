@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { GuildEmblem, GuildTag } from "@/components/guilds/guild-tag";
 import { Podium, RankRow } from "@/components/leaderboard/podium";
 import { LeaderboardTabs } from "@/components/leaderboard/tabs";
@@ -9,11 +8,9 @@ import { withLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
-import { cn } from "@/lib/cn";
-import { GUILD_MIN_LEVEL, getGuildBoard, guildTagsFor } from "@/lib/guilds/queries";
-
-type Period = "weekly" | "monthly" | "all";
-const PERIODS: Period[] = ["weekly", "monthly", "all"];
+import { GUILD_MIN_LEVEL, guildTagsFor } from "@/lib/guilds/queries";
+import { PeriodNav } from "@/components/leaderboard/period-nav";
+import { getCachedGuildBoard, toPeriod, warmBoards, PERIODS, type Period } from "@/lib/leaderboard";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDictionary();
@@ -43,8 +40,9 @@ export default async function GuildRankingPage({ searchParams }: PageProps<"/[la
 async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dictionary; searchParams: PageProps<"/[lang]/leaderboard/guilds">["searchParams"] }) {
   const t = dict.guilds;
   const sp = await searchParams;
-  const period: Period = PERIODS.includes(sp.period as Period) ? (sp.period as Period) : "weekly";
-  const [user, board] = await Promise.all([getCurrentUser(), getGuildBoard(period, 50)]);
+  const period: Period = toPeriod(sp.period);
+  const [user, board] = await Promise.all([getCurrentUser(), getCachedGuildBoard(period)]);
+  warmBoards(period, "guilds");
   const mine = user ? (await guildTagsFor([user.id])).get(user.id) ?? null : null;
   const nf = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US");
   const href = (p: Period) => `${withLocale(locale, "/leaderboard/guilds")}?period=${p}`;
@@ -55,18 +53,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
 
   return (
     <>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-        {PERIODS.map((p) => (
-          <Link
-            key={p}
-            href={href(p)}
-            aria-current={p === period ? "page" : undefined}
-            className={cn("rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors", p === period ? "border-accent bg-accent text-white" : "border-border bg-surface-2 text-muted hover:text-foreground")}
-          >
-            {dict.leaderboard.periods[p]}
-          </Link>
-        ))}
-      </div>
+      <PeriodNav label={t.title} active={period} items={PERIODS.map((p) => ({ key: p, href: href(p), label: dict.leaderboard.periods[p] }))} />
 
       <div className="mt-12">
         {rows.length === 0 ? (

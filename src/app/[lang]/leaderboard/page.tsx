@@ -12,14 +12,11 @@ import { cn } from "@/lib/cn";
 import { levelFromXp } from "@/lib/levels";
 import { rankTier } from "@/lib/ranks";
 import { gameRankForLevel, isGameRankSystem } from "@/lib/game-ranks";
-import { createClient } from "@/lib/supabase/server";
 import { Podium, RankRow } from "@/components/leaderboard/podium";
 import { LeaderboardTabs } from "@/components/leaderboard/tabs";
 import { GuildTag } from "@/components/guilds/guild-tag";
-import { guildTagsFor } from "@/lib/guilds/queries";
-
-type Period = "weekly" | "monthly" | "all";
-const PERIODS: Period[] = ["weekly", "monthly", "all"];
+import { PeriodNav } from "@/components/leaderboard/period-nav";
+import { getPlayerBoard, toPeriod, warmBoards, PERIODS, type Period } from "@/lib/leaderboard";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDictionary();
@@ -48,19 +45,14 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/[lan
 async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dictionary; searchParams: PageProps<"/[lang]/leaderboard">["searchParams"] }) {
   const t = dict.leaderboard;
   const sp = await searchParams;
-  const period: Period = PERIODS.includes(sp.period as Period) ? (sp.period as Period) : "weekly";
-  const supabase = await createClient();
-  const [user, board] = await Promise.all([getCurrentUser(), supabase.rpc("game_leaderboard", { p_period: period, p_limit: 100 })]);
-  const rows = board.data ?? [];
+  const period: Period = toPeriod(sp.period);
+  const [user, board] = await Promise.all([getCurrentUser(), getPlayerBoard(period)]);
+  warmBoards(period, "players");
+  const rows = board.rows;
   const mineRow = user ? rows.find((r) => r.user_id === user.id) : undefined;
   const mine = mineRow ? { place: mineRow.place, xp: mineRow.xp, total_players: rows.length } : null;
-  // Owner-Abzeichen (Migration 13) – "*" damit es auch vorher nicht scheitert
-  const owners = new Set<string>();
-  const guilds = await guildTagsFor(rows.map((r) => r.user_id));
-  if (rows.length) {
-    const { data: profs } = await supabase.from("profiles").select("*").in("id", rows.map((r) => r.user_id));
-    for (const p of profs ?? []) if (p.is_owner) owners.add(p.id);
-  }
+  const owners = new Set(board.owners);
+  const guilds = new Map(Object.entries(board.guilds));
   const href = (p: Period) => `${withLocale(locale, "/leaderboard")}?period=${p}`;
   const nf = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US");
   const reset = period === "weekly" ? t.resetWeekly : period === "monthly" ? t.resetMonthly : t.resetAll;
@@ -68,21 +60,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
 
   return (
     <>
-      <nav className="mt-6 flex flex-wrap justify-center gap-2" aria-label={t.title}>
-        {PERIODS.map((p) => (
-          <Link
-            key={p}
-            href={href(p)}
-            aria-current={p === period ? "page" : undefined}
-            className={cn(
-              "rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
-              p === period ? "border-accent bg-accent text-white" : "border-border bg-surface-2 text-muted hover:text-foreground",
-            )}
-          >
-            {t.periods[p]}
-          </Link>
-        ))}
-      </nav>
+      <PeriodNav label={t.title} active={period} items={PERIODS.map((p) => ({ key: p, href: href(p), label: t.periods[p] }))} />
       <p className="mt-2 text-center text-xs text-subtle">
         {reset}
       </p>
