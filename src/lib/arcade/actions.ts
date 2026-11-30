@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 
 export type ArcadeClaim =
-  | { ok: true; xp: number; todayArcade: number; cap: number; capped: boolean }
+  | { ok: true; xp: number; todayArcade: number; cap: number; capped: boolean; totalXp?: number }
   | { ok: false; error: "signin" | "too_fast" | "generic" };
 
 /** Eine Minute Spielzeit melden – die Datenbank prüft Tempo und Tageslimit; mit Spielname auch für die Statistik. */
@@ -16,8 +16,8 @@ export async function claimArcadeMinute(gameKey?: string): Promise<ArcadeClaim> 
   // Falls Migration G5 noch fehlt: ohne Spielname
   if (key && error && /function|schema cache/i.test(error.message)) ({ data, error } = await supabase.rpc("claim_arcade_minute"));
   if (error || !data) return { ok: false, error: error?.message?.includes("too_fast") ? "too_fast" : "generic" };
-  const d = data as { xp: number; today_arcade: number; cap: number; capped: boolean };
-  return { ok: true, xp: d.xp, todayArcade: d.today_arcade, cap: d.cap, capped: d.capped };
+  const d = data as { xp: number; today_arcade: number; cap: number; capped: boolean; total_xp?: number };
+  return { ok: true, xp: d.xp, todayArcade: d.today_arcade, cap: d.cap, capped: d.capped, totalXp: d.total_xp };
 }
 
 /** Spiel unter „Zuletzt gespielt“ merken (nur angemeldet; Fehler werden ignoriert). */

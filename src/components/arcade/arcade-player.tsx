@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { claimArcadeMinute, recordRecentGame } from "@/lib/arcade/actions";
+import { announceXp } from "@/components/engage/level-up";
 
 const CONSENT_KEY = "yg-arcade-consent";
 
@@ -83,6 +84,7 @@ export function ArcadePlayer({
         if (r.error === "signin") stopped = true;
         return;
       }
+      if (r.totalXp) announceXp(r.totalXp);
       if (r.xp > 0) setStatus(t.xpGained.replace("{xp}", String(r.xp)).replace("{today}", String(r.todayArcade)).replace("{cap}", String(r.cap)));
       if (r.capped) {
         stopped = true;

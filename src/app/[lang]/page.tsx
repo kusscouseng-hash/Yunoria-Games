@@ -45,6 +45,9 @@ export default async function HomePage() {
       >
         <MyStrip locale={locale} dict={dict} />
       </Suspense>
+      <Suspense fallback={null}>
+        <ContinueCard locale={locale} dict={dict} />
+      </Suspense>
 
       {/* Abteilungen gleich oben – bunte Knöpfe für jede Kategorie */}
       <nav
@@ -178,6 +181,39 @@ export default async function HomePage() {
 }
 
 /** „Zuletzt gespielt“ – am Konto gespeichert, nur für angemeldete Spieler */
+/** Große Karte „Weiterspielen“ mit dem zuletzt gespielten Spiel (nur angemeldet). */
+async function ContinueCard({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("game_recent").select("game_key").eq("user_id", user.id).order("played_at", { ascending: false }).limit(1);
+  const key = data?.[0]?.game_key;
+  if (!key) return null;
+  const [tile] = await tilesForKeys(locale, [key]);
+  if (!tile || tile.kind !== "arcade") return null;
+  const b = dict.browse;
+  return (
+    <Link
+      href={tile.href}
+      className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border bg-surface p-3 shadow-sm transition-transform hover:-translate-y-0.5 sm:gap-5 sm:p-4"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- Vorschaubild des Partners */}
+      <img src={tile.cover} alt="" className="h-20 w-28 shrink-0 rounded-xl object-cover sm:h-24 sm:w-36" />
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-accent-hover">
+          <Icon name="joystick" size={16} /> {b.continueTitle}
+        </p>
+        <p className="mt-1 truncate text-lg font-black sm:text-2xl">{tile.title}</p>
+        <p className="text-xs text-subtle">{b.categories[tile.category]}</p>
+      </div>
+      <span className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-accent px-5 font-black text-white shadow-lg transition-transform group-hover:scale-105">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z" /></svg>
+        <span className="hidden sm:inline">{b.continuePlay}</span>
+      </span>
+    </Link>
+  );
+}
+
 async function RecentRow({
   locale,
   dict,

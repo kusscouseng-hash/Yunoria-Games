@@ -143,6 +143,12 @@ export const de: Dictionary = {
     },
   },
   engage: {
+    levelUp: {
+      title: "Level-Up!",
+      text: "Du hast Level {level} erreicht",
+      newRank: "Neuer Rang: {rank}",
+      ok: "Super!",
+    },
     cloak: {
       button: "Tarn-Modus",
       title: "Tarn-Modus",
@@ -240,6 +246,8 @@ export const de: Dictionary = {
     prev: "Zur\u00fcck",
     next: "Weiter",
     recentRow: "Zuletzt gespielt",
+    continueTitle: "Weiterspielen",
+    continuePlay: "Spielen",
     pagesLabel: "Seiten",
     allRow: "Alle Spiele",
     categoriesTitle: "Kategorien",

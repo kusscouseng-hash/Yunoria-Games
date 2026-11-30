@@ -5,8 +5,10 @@ import { withLocale, type Locale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
 import { Avatar } from "@/components/community/avatar";
 import { levelFromXp } from "@/lib/levels";
+import { LevelUpWatcher } from "@/components/engage/level-up";
+import type { ComponentProps } from "react";
 
-type Props = { locale: Locale; loginLabel: string; accountLabel: string };
+type Props = { locale: Locale; loginLabel: string; accountLabel: string; levelUpLabels?: ComponentProps<typeof LevelUpWatcher>["labels"] };
 
 /** Anmelde-Button (Platzhalter während die Sitzung geprüft wird). */
 export function LoginButton({ locale, loginLabel }: Pick<Props, "locale" | "loginLabel">) {
@@ -23,13 +25,14 @@ export function LoginButton({ locale, loginLabel }: Pick<Props, "locale" | "logi
 }
 
 /** Zeigt den angemeldeten Nutzer oder den Anmelde-Button. Liest Cookies → nur in <Suspense>. */
-export async function UserNav({ locale, loginLabel, accountLabel }: Props) {
+export async function UserNav({ locale, loginLabel, accountLabel, levelUpLabels }: Props) {
   const user = await getCurrentUser();
   if (!user) return <LoginButton locale={locale} loginLabel={loginLabel} />;
 
   return (
     <div className="flex items-center gap-1">
       <ActivityPing />
+      {levelUpLabels && <LevelUpWatcher userId={user.id} xp={user.gameXp} system={user.gameRankSystem} labels={levelUpLabels} />}
       {user.role === "admin" && (
         <Link
           href={withLocale(locale, "/admin/arcade")}

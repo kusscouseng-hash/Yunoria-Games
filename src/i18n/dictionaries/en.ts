@@ -141,6 +141,12 @@ export const en = {
     },
   },
   engage: {
+    levelUp: {
+      title: "Level up!",
+      text: "You reached level {level}",
+      newRank: "New rank: {rank}",
+      ok: "Awesome!",
+    },
     cloak: {
       button: "Stealth mode",
       title: "Stealth mode",
@@ -238,6 +244,8 @@ export const en = {
     prev: "Back",
     next: "More",
     recentRow: "Recently played",
+    continueTitle: "Continue playing",
+    continuePlay: "Play",
     pagesLabel: "Pages",
     allRow: "All games",
     categoriesTitle: "Categories",

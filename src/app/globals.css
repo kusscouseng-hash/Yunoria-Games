@@ -318,3 +318,36 @@ html[data-sidebar-hidden] .side-rail {
 [data-theme="dark"] .rank-purple {
   color: #b77cff;
 }
+
+/* Level-Up-Fenster: springt herein, Abzeichen dreht sich einmal und leuchtet */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes levelup-pop {
+  0% { transform: scale(0.4) translateY(40px); opacity: 0; }
+  60% { transform: scale(1.06) translateY(-6px); opacity: 1; }
+  80% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+@keyframes levelup-badge {
+  0% { transform: rotate(-200deg) scale(0.3); }
+  70% { transform: rotate(10deg) scale(1.15); }
+  100% { transform: rotate(0) scale(1); }
+}
+@keyframes levelup-glow {
+  0%, 100% { box-shadow: 0 8px 30px rgb(251 191 36 / 0.55); }
+  50% { box-shadow: 0 8px 50px rgb(251 191 36 / 0.95); }
+}
+.levelup-pop {
+  animation: levelup-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.levelup-badge {
+  animation: levelup-badge 0.8s 0.15s cubic-bezier(0.34, 1.56, 0.64, 1) both, levelup-glow 1.6s 1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .levelup-pop,
+  .levelup-badge {
+    animation: none;
+  }
+}

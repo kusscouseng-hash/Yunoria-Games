@@ -143,6 +143,12 @@ export const pt: Dictionary = {
     },
   },
   engage: {
+    levelUp: {
+      title: "Subiu de nível!",
+      text: "Você chegou ao nível {level}",
+      newRank: "Nova patente: {rank}",
+      ok: "Demais!",
+    },
     cloak: {
       button: "Modo disfarce",
       title: "Modo disfarce",
@@ -240,6 +246,8 @@ export const pt: Dictionary = {
     prev: "Voltar",
     next: "Mais",
     recentRow: "Jogados recentemente",
+    continueTitle: "Continuar jogando",
+    continuePlay: "Jogar",
     pagesLabel: "Páginas",
     allRow: "Todos os jogos",
     categoriesTitle: "Categorias",

@@ -143,6 +143,12 @@ export const es: Dictionary = {
     },
   },
   engage: {
+    levelUp: {
+      title: "¡Subiste de nivel!",
+      text: "Llegaste al nivel {level}",
+      newRank: "Nuevo rango: {rank}",
+      ok: "¡Genial!",
+    },
     cloak: {
       button: "Modo sigilo",
       title: "Modo sigilo",
@@ -240,6 +246,8 @@ export const es: Dictionary = {
     prev: "Atrás",
     next: "Más",
     recentRow: "Jugados recientemente",
+    continueTitle: "Seguir jugando",
+    continuePlay: "Jugar",
     pagesLabel: "Páginas",
     allRow: "Todos los juegos",
     categoriesTitle: "Categorías",
