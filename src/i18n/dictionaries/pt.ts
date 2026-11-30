@@ -68,6 +68,25 @@ export const pt: Dictionary = {
     of: "de {total}",
   },
   guilds: {
+    chat: {
+      title: "Chat do grupo",
+      placeholder: "Escreva algo legal…",
+      send: "Enviar",
+      rules: "Seja gentil. Nada de links, telefones, endereços ou outros dados pessoais – e nunca encontre estranhos da internet.",
+      empty: "Nenhuma mensagem ainda – diga oi!",
+      report: "Denunciar",
+      reported: "Denunciado",
+      delete: "Apagar",
+      errors: {
+        link: "Links não são permitidos no chat.",
+        contact: "Dados de contato e nomes de apps de mensagem não são permitidos – fique seguro!",
+        bad_word: "Seja legal – essa palavra não é permitida.",
+        too_fast: "Mais devagar – espere alguns segundos.",
+        too_long: "Máx. 300 caracteres.",
+        empty: "Escreva uma mensagem primeiro.",
+        generic: "Não deu para enviar. Tente de novo.",
+      },
+    },
     goal: {
       title: "Meta da semana",
       text: "Juntem {goal} XP nesta semana – quem ajudar ganha um prêmio.",

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { withLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { requireAdmin } from "@/lib/auth/admin";
-import { resolveReports, toggleHidden, togglePick } from "@/lib/arcade/picks-actions";
+import { adminDeleteChatMessage, dismissChatReports, resolveReports, toggleHidden, togglePick } from "@/lib/arcade/picks-actions";
 import { createClient } from "@/lib/supabase/server";
 import { activeSources, getHidden, getPicks, providerCatalog, providerInfo } from "@/lib/arcade/sources";
 import { type ArcadeCategory, type ArcadeSource } from "@/lib/arcade/types";
@@ -98,6 +98,9 @@ async function AdminBody({ locale, searchParams }: { locale: Locale; searchParam
 
       <Suspense fallback={null}>
         <ReportsPanel locale={locale} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ChatReportsPanel />
       </Suspense>
 
       <nav className="flex flex-wrap gap-2" aria-label="Quelle">
@@ -307,6 +310,46 @@ async function ReportsPanel({ locale }: { locale: Locale }) {
             </li>
           );
         })}
+      </ul>
+    </section>
+  );
+}
+
+/** Gemeldete Nachrichten aus Gruppen-Chats – nur sichtbar, wenn es welche gibt. */
+async function ChatReportsPanel() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_chat_reports");
+  if (error || !data?.length) return null;
+  return (
+    <section className="rounded-2xl border-2 border-red-400/60 bg-red-400/10 p-4">
+      <h2 className="text-lg font-black">Gemeldete Chat-Nachrichten ({data.length})</h2>
+      <p className="mt-0.5 text-sm text-muted">Schlimm: „Löschen“ (bei Wiederholung das Mitglied sperren). Harmlos: „Behalten“.</p>
+      <ul className="mt-3 flex flex-col gap-2">
+        {data.map((m) => (
+          <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-2.5">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-subtle">
+                <strong className="text-foreground">{m.username}</strong> in [{m.guild_tag}] · {new Date(m.created_at).toLocaleString("de-DE")} ·{" "}
+                <span className="font-black text-red-600 dark:text-red-300">{m.reports}× gemeldet</span>
+              </p>
+              <p className="mt-0.5 break-words text-sm">„{m.body}“</p>
+            </div>
+            <div className="flex gap-1.5">
+              <form action={dismissChatReports}>
+                <input type="hidden" name="id" value={m.id} />
+                <button type="submit" className="h-9 rounded-lg border border-border-strong px-3 text-sm font-bold text-muted hover:text-foreground">
+                  Behalten
+                </button>
+              </form>
+              <form action={adminDeleteChatMessage}>
+                <input type="hidden" name="id" value={m.id} />
+                <button type="submit" className="h-9 rounded-lg bg-red-600 px-3 text-sm font-bold text-white hover:bg-red-700">
+                  Löschen
+                </button>
+              </form>
+            </div>
+          </li>
+        ))}
       </ul>
     </section>
   );

@@ -18,6 +18,7 @@ import { rankTier } from "@/lib/ranks";
 import type { GuildError } from "@/lib/guilds/actions";
 import { Icon } from "@/components/ui/icon";
 import { GuildGoal } from "@/components/guilds/guild-goal";
+import { GuildChatSection } from "@/components/guilds/guild-chat-section";
 
 type Props = PageProps<"/[lang]/guilds/[tag]">;
 
@@ -147,6 +148,13 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
       <Suspense fallback={null}>
         <GuildGoal guildId={guild.id} isMember={Boolean(me)} dict={dict} />
       </Suspense>
+
+      {/* Chat – nur für Mitglieder */}
+      {user && me && (
+        <Suspense fallback={null}>
+          <GuildChatSection myId={user.id} canModerate={me.role === "leader" || me.role === "officer" || user.role === "admin"} locale={locale} dict={dict} />
+        </Suspense>
+      )}
 
       {/* Mitglieder */}
       <section className="mt-8">

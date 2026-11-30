@@ -39,7 +39,7 @@ export async function Sidebar() {
   const home = withLocale(locale, "/");
   return (
     <aside className="side-rail hidden shrink-0 lg:block">
-      <div className="side-panel fixed bottom-0 left-0 top-[var(--header-h)] z-30 overflow-y-auto overflow-x-hidden border-r border-border bg-background px-2 py-4 [scrollbar-width:thin]">
+      <div className="side-panel fixed bottom-0 left-0 top-[var(--header-h)] z-30 overflow-y-auto overflow-x-hidden border-r border-border bg-background px-2 py-4">
         <nav aria-label={dict.a11y.mainNav}>
           <Suspense fallback={<SidebarList groups={groups} homeHref={home} rail />}>
             <SidebarNav groups={groups} homeHref={home} rail />

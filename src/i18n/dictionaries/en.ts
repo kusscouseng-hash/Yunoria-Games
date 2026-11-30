@@ -66,6 +66,25 @@ export const en = {
     of: "of {total}",
   },
   guilds: {
+    chat: {
+      title: "Group chat",
+      placeholder: "Write something nice…",
+      send: "Send",
+      rules: "Be kind. No links, phone numbers, addresses or other personal info – and never meet strangers from the internet.",
+      empty: "No messages yet – say hi!",
+      report: "Report",
+      reported: "Reported",
+      delete: "Delete",
+      errors: {
+        link: "Links aren't allowed in the chat.",
+        contact: "Contact details and messenger names aren't allowed – stay safe!",
+        bad_word: "Please keep it friendly – that word isn't allowed.",
+        too_fast: "Slow down a little – wait a few seconds.",
+        too_long: "Max. 300 characters.",
+        empty: "Write a message first.",
+        generic: "Couldn't send. Please try again.",
+      },
+    },
     goal: {
       title: "Weekly goal",
       text: "Collect {goal} XP together this week – everyone who helps gets a reward.",

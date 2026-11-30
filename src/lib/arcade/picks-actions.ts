@@ -84,3 +84,23 @@ export async function resolveReports(fd: FormData): Promise<void> {
   await supabase.rpc("resolve_game_reports", { p_key: key });
   revalidatePath("/[lang]/admin/arcade", "page");
 }
+
+/** Admin: Meldungen einer Chat-Nachricht verwerfen (Nachricht bleibt). */
+export async function dismissChatReports(fd: FormData): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") return;
+  const id = Number(fd.get("id"));
+  if (!Number.isInteger(id) || id <= 0) return;
+  await (await createClient()).rpc("dismiss_chat_reports", { p_id: id });
+  revalidatePath("/[lang]/admin/arcade", "page");
+}
+
+/** Admin: Chat-Nachricht löschen. */
+export async function adminDeleteChatMessage(fd: FormData): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") return;
+  const id = Number(fd.get("id"));
+  if (!Number.isInteger(id) || id <= 0) return;
+  await (await createClient()).rpc("delete_guild_message", { p_id: id });
+  revalidatePath("/[lang]/admin/arcade", "page");
+}

@@ -439,3 +439,12 @@ html[data-sidebar-hidden] .side-rail {
   .frame-frost::after,
   .event-snow span { animation: none; }
 }
+
+/* Keine Scroll-Leisten in Menüs, Listen und Fenstern (Scrollen mit Rad/Finger geht weiter).
+   Nur die Leiste der ganzen Seite bleibt sichtbar. */
+*:not(html):not(body) {
+  scrollbar-width: none;
+}
+*:not(html):not(body)::-webkit-scrollbar {
+  display: none;
+}

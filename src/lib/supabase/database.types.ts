@@ -348,6 +348,12 @@ export type Database = {
       top_rated_games: { Args: { p_limit?: number }; Returns: { game_key: string; up: number; down: number }[] };
       claim_daily_bonus: { Args: Record<string, never>; Returns: unknown };
       weekly_quests: { Args: Record<string, never>; Returns: unknown };
+      send_guild_message: { Args: { p_body: string }; Returns: unknown };
+      guild_chat: { Args: { p_after?: number; p_limit?: number }; Returns: { id: number; user_id: string; username: string; avatar_url: string | null; body: string; created_at: string }[] };
+      delete_guild_message: { Args: { p_id: number }; Returns: undefined };
+      report_guild_message: { Args: { p_id: number }; Returns: undefined };
+      admin_chat_reports: { Args: Record<string, never>; Returns: { id: number; guild_tag: string; username: string; body: string; created_at: string; reports: number }[] };
+      dismiss_chat_reports: { Args: { p_id: number }; Returns: undefined };
       guild_goal: { Args: { p_guild: string }; Returns: unknown };
       claim_guild_goal: { Args: Record<string, never>; Returns: unknown };
       current_event: { Args: Record<string, never>; Returns: { event: string; season: number; starts_at: string; ends_at: string; days_left: number }[] };

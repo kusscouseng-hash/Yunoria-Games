@@ -68,6 +68,25 @@ export const fr: Dictionary = {
     of: "sur {total}",
   },
   guilds: {
+    chat: {
+      title: "Chat du groupe",
+      placeholder: "Écris quelque chose de sympa…",
+      send: "Envoyer",
+      rules: "Sois gentil. Pas de liens, numéros de téléphone, adresses ou autres infos perso – et ne rencontre jamais des inconnus d'internet.",
+      empty: "Pas encore de messages – dis bonjour !",
+      report: "Signaler",
+      reported: "Signalé",
+      delete: "Supprimer",
+      errors: {
+        link: "Les liens ne sont pas autorisés dans le chat.",
+        contact: "Les coordonnées et noms de messageries ne sont pas autorisés – reste prudent !",
+        bad_word: "Reste sympa – ce mot n'est pas autorisé.",
+        too_fast: "Doucement – attends quelques secondes.",
+        too_long: "300 caractères max.",
+        empty: "Écris d'abord un message.",
+        generic: "Envoi impossible. Réessaie.",
+      },
+    },
     goal: {
       title: "Objectif de la semaine",
       text: "Récoltez ensemble {goal} XP cette semaine – chaque membre qui aide est récompensé.",
