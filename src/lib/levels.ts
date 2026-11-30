@@ -1,25 +1,30 @@
 /**
- * Level-Berechnung aus den Gesamt-XP (vom Inhaber bestätigt, 2026-11-17):
- * - 10 XP pro vollständig gelesenem Kapitel
- * - XP von Level L zu L+1 = 100 + (L − 1) × 20
- * Level, Rang und Titel werden immer aus total_xp berechnet und nie gespeichert –
- * deshalb geht beim Wechsel des Rangsystems nie etwas verloren.
+ * Level-Berechnung aus den Gesamt-XP (Yunoria Games).
+ * Am Anfang geht es schnell (Level 2 nach 15 XP, also ein paar Minuten Spielen),
+ * später braucht jedes Level deutlich mehr XP.
+ * Gesamt-XP für Level L (n = L − 1): 15·n + 5·n(n−1)/2 + C·(n−1)·n·(2n−1)/6
+ * C ist so gewählt, dass Level 100 genau bei 106.920 XP liegt – wie bei der alten Formel
+ * (100 + (L − 1) × 20 pro Level). Die Gilden-Regel „ab Level 100“ in der Datenbank
+ * (xp_for_level) bleibt dadurch unverändert gültig.
+ * Level, Rang und Titel werden immer aus den XP berechnet und nie gespeichert.
  */
 import { RANK_SYSTEMS, type RankSystemId } from "./ranks";
 
 export const XP_PER_CHAPTER = 10;
 export const MAX_LEVEL = 999;
 
-/** XP, die man von Level `level` zu `level + 1` braucht. */
-export function xpForLevelUp(level: number): number {
-  return 100 + (level - 1) * 20;
-}
+/** Faktor für den steilen Teil – ergibt genau 106.920 XP für Level 100. */
+const C = 81180 / 318549;
 
 /** Gesamt-XP, ab denen man `level` erreicht (Level 1 = 0 XP). */
 export function totalXpForLevel(level: number): number {
-  // Summe der arithmetischen Reihe 100, 120, 140, … für die Level 1 … level-1
-  const n = level - 1;
-  return n * 100 + (n * (n - 1) * 20) / 2;
+  const n = Math.max(0, level - 1);
+  return Math.round(15 * n + (5 * n * (n - 1)) / 2 + (C * (n - 1) * n * (2 * n - 1)) / 6);
+}
+
+/** XP, die man von Level `level` zu `level + 1` braucht. */
+export function xpForLevelUp(level: number): number {
+  return totalXpForLevel(level + 1) - totalXpForLevel(level);
 }
 
 export type LevelInfo = {
