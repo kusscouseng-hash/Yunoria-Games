@@ -83,7 +83,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
           <div className="max-w-xl">
             <h2 className="flex items-center gap-2 text-xl font-black"><Icon name="shield" size={24} /> {t.createBox}</h2>
             <p className="mt-1 text-sm text-muted">{t.createBoxText}</p>
-            <span className="mt-3 inline-block rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-600">
+            <span className="mt-3 inline-block rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-600 dark:text-amber-300">
               {t.lockedLevel.replace("{level}", String(GUILD_MIN_LEVEL))}
             </span>
           </div>

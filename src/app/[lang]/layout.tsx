@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { Sidebar } from "@/components/layout/sidebar";
 import "../globals.css";
+import { THEME_SCRIPT } from "@/components/layout/theme-toggle";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,14 +39,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#14183d",
-  colorScheme: "dark",
+  themeColor: "#dcefff",
+  colorScheme: "light dark",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const { locale, dict } = await getDictionary();
   return (
-    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#content"

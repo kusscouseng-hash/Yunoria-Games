@@ -20,6 +20,8 @@ export const de: Dictionary = {
     language: "Sprache",
   },
   nav: {
+    darkMode: "Dunkler Modus",
+    lightMode: "Heller Modus",
     arcade: "Mehr Spiele",
     guilds: "Gilden",
     novels: "Novels",

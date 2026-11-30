@@ -20,7 +20,7 @@ export async function GuildOfWeek({ locale, dict }: { locale: Locale; dict: Dict
       <Icon name="crown" size={30} />
       <GuildEmblem image={w.image_url} tag={w.tag} color={w.color as GuildColor} size={38} />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-bold uppercase tracking-wider text-yellow-600">{g.guildOfWeek}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-yellow-600 dark:text-yellow-300">{g.guildOfWeek}</p>
         <p className="truncate font-black">{w.name}</p>
         <p className="text-xs text-muted">{g.guildOfWeekText.replace("{xp}", String(w.xp))}</p>
       </div>

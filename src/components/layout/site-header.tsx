@@ -8,14 +8,16 @@ import { MobileMenu } from "./mobile-menu";
 import { sidebarGroups } from "./sidebar";
 import { LoginButton, UserNav } from "./user-nav";
 import { Icon } from "@/components/ui/icon";
+import { ThemeToggle } from "./theme-toggle";
+import { AutoHideHeader } from "./auto-hide-header";
 
 /** Obere Leiste: Menü + Logo links, große Suche in der Mitte, Konto rechts. */
 export async function SiteHeader() {
   const { locale, dict } = await getDictionary();
   const c = dict.browse;
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/85 backdrop-blur-md">
-      <div className="flex h-full items-center gap-2 px-2 sm:gap-3 sm:px-4">
+    <AutoHideHeader className="sticky top-0 z-40 h-[var(--header-full)] border-b border-border bg-background/85 shadow-sm backdrop-blur-md">
+      <div className="flex h-full items-center gap-2 px-3 sm:gap-3 sm:px-5">
         <MobileMenu
           groups={sidebarGroups(locale, dict)}
           homeHref={withLocale(locale, "/")}
@@ -39,7 +41,7 @@ export async function SiteHeader() {
               minLength={2}
               maxLength={60}
               placeholder={c.searchPlaceholder}
-              className="h-10 w-full rounded-full border border-border bg-surface pl-10 pr-4 text-sm outline-none transition-colors placeholder:text-subtle focus:border-accent"
+              className="h-11 w-full rounded-full border border-border bg-surface pl-10 pr-4 text-[15px] outline-none transition-colors placeholder:text-subtle focus:border-accent"
             />
           </label>
         </form>
@@ -50,16 +52,17 @@ export async function SiteHeader() {
             href={withLocale(locale, "/random")}
             title={dict.engage.random}
             aria-label={dict.engage.random}
-            className="hidden h-10 items-center gap-2 rounded-full border border-border bg-surface px-3 text-sm font-bold transition-colors hover:border-accent sm:flex"
+            className="hidden h-11 items-center gap-2 rounded-full border border-border bg-surface px-3.5 text-sm font-bold transition-colors hover:border-accent sm:flex"
           >
             <Icon name="random" size={22} />
             <span className="hidden lg:inline">{dict.engage.random}</span>
           </a>
+          <ThemeToggle toDark={dict.nav.darkMode} toLight={dict.nav.lightMode} />
           <Suspense fallback={<LoginButton locale={locale} loginLabel={dict.nav.login} />}>
             <UserNav locale={locale} loginLabel={dict.nav.login} accountLabel={dict.auth.userMenu} />
           </Suspense>
         </div>
       </div>
-    </header>
+    </AutoHideHeader>
   );
 }

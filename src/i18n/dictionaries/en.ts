@@ -18,6 +18,8 @@ export const en = {
     language: "Language",
   },
   nav: {
+    darkMode: "Dark mode",
+    lightMode: "Light mode",
     arcade: "More games",
     guilds: "Guilds",
     novels: "Novels",

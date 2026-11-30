@@ -141,14 +141,14 @@ export function GameShell({
                     <p className="text-lg font-extrabold" style={{ color: accent }}>
                       {result.xp > 0 ? t.xpGained.replace("{xp}", String(result.xp)) : t.capReached}
                     </p>
-                    {result.newBest && <p className="font-bold text-amber-600">{t.newBest}</p>}
+                    {result.newBest && <p className="font-bold text-amber-600 dark:text-amber-300">{t.newBest}</p>}
                     <p className="text-white/60">
                       {t.todayXp.replace("{today}", String(result.todayXp)).replace("{cap}", String(result.dailyCap))}
                     </p>
                   </>
                 )}
                 {result && !result.ok && (
-                  <p className="text-rose-600">
+                  <p className="text-rose-600 dark:text-rose-300">
                     {result.error === "too_fast" ? t.tooFast : result.error === "implausible" ? t.implausible : result.error === "signin" ? t.signInToSave : t.error}
                   </p>
                 )}

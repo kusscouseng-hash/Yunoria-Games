@@ -14,7 +14,7 @@ export function GuildCard({ guild, locale, dict, showEmpty = false }: { guild: G
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-border bg-surface/60 p-4">
         <p className="flex items-center gap-2 text-sm text-muted"><Icon name="shield" size={18} /> {t.noGuild}</p>
         <span className="flex flex-wrap items-center gap-3">
-          <span className="text-xs font-bold text-amber-600">{t.lockedLevel.replace("{level}", "100")}</span>
+          <span className="text-xs font-bold text-amber-600 dark:text-amber-300">{t.lockedLevel.replace("{level}", "100")}</span>
           <Link href={withLocale(locale, "/guilds")} className="rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-white hover:bg-accent-hover">
             + {t.create}
           </Link>

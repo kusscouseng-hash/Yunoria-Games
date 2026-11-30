@@ -27,8 +27,8 @@ export function AutoHideHeader({ className, children }: { className?: string; ch
       }
       const delta = y - lastY;
       const menuOpen = !!ref.current?.querySelector('[aria-expanded="true"]');
-      if (y < 80 || menuOpen) setHidden(false);
-      else if (delta > 6) setHidden(true);
+      if (y < 120 || menuOpen) setHidden(false);
+      else if (delta > 8) setHidden(true);
       else if (delta < -4) setHidden(false);
       if (Math.abs(delta) > 4 || y < 80) lastY = y;
     };
@@ -52,7 +52,7 @@ export function AutoHideHeader({ className, children }: { className?: string; ch
       ref={ref}
       // Tastatur: Fokus in der Leiste holt sie sofort zurück
       onFocusCapture={() => setHidden(false)}
-      className={cn("transition-transform duration-300 ease-out will-change-transform", hidden && "-translate-y-full", className)}
+      className={cn("header-slide", hidden && "header-slide-hidden", className)}
     >
       {children}
     </header>

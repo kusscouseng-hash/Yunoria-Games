@@ -93,11 +93,11 @@ export function MobileMenu({ groups, homeHref, labels }: Props) {
               type="button"
               aria-label={labels.close}
               onClick={close}
-              className="fixed inset-0 top-14 z-40 bg-black/60"
+              className="fixed inset-0 top-[var(--header-full)] z-40 bg-black/60"
             />
             <div
               id="mobile-nav"
-              className="fixed bottom-0 left-0 top-14 z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-border bg-background px-3 py-4 shadow-2xl shadow-black/60"
+              className="fixed bottom-0 left-0 top-[var(--header-full)] z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-border bg-background px-3 py-4 shadow-2xl shadow-black/60"
             >
               <nav aria-label={labels.nav}>
                 <Suspense

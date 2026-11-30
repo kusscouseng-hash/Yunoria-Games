@@ -159,7 +159,7 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
                     <Link href={withLocale(locale, `/u/${encodeURIComponent(m.username)}`)} className="truncate hover:text-accent-hover hover:underline">
                       {m.username}
                     </Link>
-                    <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-bold uppercase", m.role === "leader" ? "bg-amber-400/20 text-amber-600" : m.role === "officer" ? "bg-blue-500/20 text-blue-600" : "bg-surface-3 text-muted")}>
+                    <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-bold uppercase", m.role === "leader" ? "bg-amber-400/20 text-amber-600 dark:text-amber-300" : m.role === "officer" ? "bg-blue-500/20 text-blue-600 dark:text-blue-300" : "bg-surface-3 text-muted")}>
                       {m.role === "leader" ? <Icon name="crown" size={14} className="mr-1" /> : null}
                       {t.roles[m.role]}
                     </span>

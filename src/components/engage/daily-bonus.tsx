@@ -47,7 +47,7 @@ export function DailyBonus({
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-black">
-          {labels.title} · <span className="text-orange-600">{labels.streak.replace("{n}", String(state.streak))}</span>
+          {labels.title} · <span className="text-orange-600 dark:text-orange-300">{labels.streak.replace("{n}", String(state.streak))}</span>
         </p>
         <p className="text-xs text-muted">
           {state.got > 0 ? labels.got.replace("{xp}", String(state.got)) + " " : ""}

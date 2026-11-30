@@ -21,9 +21,9 @@ export type PodiumEntry = {
 };
 
 const STYLE = {
-  1: { ring: "from-amber-300 via-yellow-500 to-amber-700", glow: "shadow-[0_0_60px_-10px_rgb(251_191_36/0.55)]", num: "bg-amber-400 text-black", label: "text-amber-600" },
-  2: { ring: "from-slate-200 via-slate-400 to-slate-600", glow: "shadow-[0_0_40px_-14px_rgb(203_213_225/0.45)]", num: "bg-slate-300 text-black", label: "text-slate-500" },
-  3: { ring: "from-orange-300 via-orange-600 to-amber-900", glow: "shadow-[0_0_40px_-14px_rgb(234_88_12/0.5)]", num: "bg-orange-500 text-black", label: "text-orange-600" },
+  1: { ring: "from-amber-300 via-yellow-500 to-amber-700", glow: "shadow-[0_0_60px_-10px_rgb(251_191_36/0.55)]", num: "bg-amber-400 text-black", label: "text-amber-600 dark:text-amber-300" },
+  2: { ring: "from-slate-200 via-slate-400 to-slate-600", glow: "shadow-[0_0_40px_-14px_rgb(203_213_225/0.45)]", num: "bg-slate-300 text-black", label: "text-slate-500 dark:text-slate-200" },
+  3: { ring: "from-orange-300 via-orange-600 to-amber-900", glow: "shadow-[0_0_40px_-14px_rgb(234_88_12/0.5)]", num: "bg-orange-500 text-black", label: "text-orange-600 dark:text-orange-300" },
 } as const;
 
 /** Top 3 als Podest: Platz 2 links, Platz 1 in der Mitte (höher), Platz 3 rechts. */

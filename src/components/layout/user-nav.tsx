@@ -11,7 +11,7 @@ type Props = { locale: Locale; loginLabel: string; accountLabel: string };
 /** Anmelde-Button (Platzhalter während die Sitzung geprüft wird). */
 export function LoginButton({ locale, loginLabel }: Pick<Props, "locale" | "loginLabel">) {
   return (
-    <ButtonLink href={withLocale(locale, "/login")} size="sm">
+    <ButtonLink href={withLocale(locale, "/login")} size="sm" className="h-11! rounded-full! px-5!">
       {loginLabel}
     </ButtonLink>
   );

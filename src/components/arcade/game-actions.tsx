@@ -105,7 +105,7 @@ export function GameActions({
         onClick={onFav}
         aria-pressed={fav}
         title={signedIn ? (fav ? labels.unfavorite : labels.favorite) : labels.signInToUse}
-        className={cn(base, fav ? "bg-pink-500/20 text-pink-600" : "bg-surface-2 hover:bg-surface-3")}
+        className={cn(base, fav ? "bg-pink-500/20 text-pink-600 dark:text-pink-300" : "bg-surface-2 hover:bg-surface-3")}
       >
         <Icon name={fav ? "heart" : "heart-empty"} size={18} />
         <span className="hidden sm:inline">{fav ? labels.unfavorite : labels.favorite}</span>
@@ -116,7 +116,7 @@ export function GameActions({
         aria-pressed={rating.mine === 1}
         aria-label={labels.like}
         title={signedIn ? labels.like : labels.signInToUse}
-        className={cn(base, rating.mine === 1 ? "bg-emerald-500/20 text-emerald-600" : "bg-surface-2 hover:bg-surface-3")}
+        className={cn(base, rating.mine === 1 ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300" : "bg-surface-2 hover:bg-surface-3")}
       >
         <Icon name="thumbs-up" size={18} />
         {rating.up}
@@ -127,7 +127,7 @@ export function GameActions({
         aria-pressed={rating.mine === -1}
         aria-label={labels.dislike}
         title={signedIn ? labels.dislike : labels.signInToUse}
-        className={cn(base, rating.mine === -1 ? "bg-red-500/20 text-red-600" : "bg-surface-2 hover:bg-surface-3")}
+        className={cn(base, rating.mine === -1 ? "bg-red-500/20 text-red-600 dark:text-red-300" : "bg-surface-2 hover:bg-surface-3")}
       >
         <Icon name="thumbs-down" size={18} />
         {rating.down}

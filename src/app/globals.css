@@ -5,21 +5,65 @@
  * Helles, buntes Theme (wie Poki): himmelblauer Hintergrund, weiße Karten, kräftiger lila Akzent,
  * bunte Lichter im Hintergrund. Alle Komponenten nutzen nur diese Tokens (z. B. bg-surface, text-muted).
  */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Helle Farben (Standard) */
+:root {
+  --c-bg: #dcefff;
+  --c-surface: #ffffff;
+  --c-surface-2: #eef4ff;
+  --c-surface-3: #dde7fb;
+  --c-border: #cfdcf3;
+  --c-border-strong: #a9bce3;
+  --c-fg: #17194a;
+  --c-muted: #454d7f;
+  --c-subtle: #6e76a3;
+  --c-accent: #6c47ff;
+  --c-accent-hover: #5232e8;
+  --c-accent-soft: rgb(108 71 255 / 0.12);
+  --c-page: linear-gradient(180deg, #c9e6ff 0%, #dcefff 40%, #f3e9ff 100%);
+  --c-glow-a: rgb(56 189 248 / 0.35), rgb(250 204 21 / 0.12) 40%;
+  --c-glow-b: rgb(244 114 182 / 0.3), rgb(168 85 247 / 0.14) 40%;
+  --c-shadow: rgb(23 25 74 / 0.18);
+  color-scheme: light;
+}
+
+/* Dunkle Farben – Knopf mit Mond oben rechts */
+[data-theme="dark"] {
+  --c-bg: #14183d;
+  --c-surface: #1d2254;
+  --c-surface-2: #282e6b;
+  --c-surface-3: #343b82;
+  --c-border: #343c7f;
+  --c-border-strong: #4a53a3;
+  --c-fg: #f6f7ff;
+  --c-muted: #b9bfe8;
+  --c-subtle: #8c93c9;
+  --c-accent: #7b5cff;
+  --c-accent-hover: #9d85ff;
+  --c-accent-soft: rgb(123 92 255 / 0.2);
+  --c-page: radial-gradient(120% 80% at 50% -10%, #2a2f7a 0%, #14183d 55%);
+  --c-glow-a: rgb(34 211 238 / 0.22), rgb(34 211 238 / 0.08) 35%;
+  --c-glow-b: rgb(244 114 182 / 0.2), rgb(168 85 247 / 0.1) 40%;
+  --c-shadow: rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
 @theme inline {
-  --color-background: #dcefff;
-  --color-surface: #ffffff;
-  --color-surface-2: #eef4ff;
-  --color-surface-3: #dde7fb;
-  --color-border: #cfdcf3;
-  --color-border-strong: #a9bce3;
+  --color-background: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-surface-3: var(--c-surface-3);
+  --color-border: var(--c-border);
+  --color-border-strong: var(--c-border-strong);
 
-  --color-foreground: #17194a;
-  --color-muted: #454d7f;
-  --color-subtle: #6e76a3;
+  --color-foreground: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-subtle: var(--c-subtle);
 
-  --color-accent: #6c47ff;
-  --color-accent-hover: #5232e8;
-  --color-accent-soft: rgb(108 71 255 / 0.12);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-accent-soft: var(--c-accent-soft);
   --color-accent-foreground: #ffffff;
 
   --color-success: #16a34a;
@@ -31,17 +75,13 @@
   --radius-card: 0.875rem;
 }
 
-html {
-  color-scheme: light;
-}
-
 html,
 body {
   overflow-x: clip; /* Absicherung: auf Handys nie seitlich scrollen */
 }
 
 html {
-  background: linear-gradient(180deg, #c9e6ff 0%, var(--color-background) 40%, #f3e9ff 100%) fixed, var(--color-background);
+  background: var(--c-page) fixed, var(--color-background);
 }
 
 body {
@@ -70,7 +110,7 @@ body::before {
   height: 55vw;
   left: -15vw;
   top: -20vw;
-  background: radial-gradient(circle, rgb(56 189 248 / 0.35), rgb(250 204 21 / 0.12) 40%, transparent 70%);
+  background: radial-gradient(circle, var(--c-glow-a), transparent 70%);
   animation: glow-a 26s ease-in-out infinite alternate;
 }
 
@@ -79,7 +119,7 @@ body::after {
   height: 50vw;
   right: -15vw;
   bottom: -20vw;
-  background: radial-gradient(circle, rgb(244 114 182 / 0.3), rgb(168 85 247 / 0.14) 40%, transparent 65%);
+  background: radial-gradient(circle, var(--c-glow-b), transparent 65%);
   animation: glow-b 32s ease-in-out infinite alternate;
 }
 
@@ -112,10 +152,27 @@ body::after {
 
 /* Höhe der Kopfleiste (0, wenn sie beim Scrollen versteckt ist) – für klebende Leisten darunter */
 :root {
-  --header-h: 4rem;
+  --header-full: 4.5rem;
+  --header-h: var(--header-full);
 }
 html[data-header-hidden] {
   --header-h: 0px;
+}
+
+/* Kopfleiste gleitet beim Runterscrollen sanft nach oben weg und beim Hochscrollen zurück */
+.header-slide {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  will-change: transform;
+}
+.header-slide-hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-slide {
+    transition-duration: 0.01s;
+  }
 }
 /* Leseleiste (Kapitel, Modus, Seiten) verschwindet mit der Kopfleiste – nur der rote Fortschrittsstrich bleibt sichtbar */
 html[data-header-hidden] .reader-bar {
@@ -212,7 +269,7 @@ html[data-header-hidden] .reader-bar {
 }
 .side-panel {
   width: 4.25rem;
-  transition: width 0.25s ease, box-shadow 0.25s ease;
+  transition: width 0.25s ease, box-shadow 0.25s ease, top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .side-label {
   opacity: 0;
@@ -222,7 +279,7 @@ html[data-header-hidden] .reader-bar {
 .side-panel:hover,
 .side-panel:focus-within {
   width: 15rem;
-  box-shadow: 12px 0 32px rgb(23 25 74 / 0.18);
+  box-shadow: 12px 0 32px var(--c-shadow);
 }
 /* Menü-Knopf oben links: Seitenleiste komplett ausblenden */
 html[data-sidebar-hidden] .side-rail {
@@ -252,4 +309,12 @@ html[data-sidebar-hidden] .side-rail {
 }
 [data-fs] .arcade-meta {
   display: none;
+}
+
+/* Rang-Farben im dunklen Modus wieder heller */
+[data-theme="dark"] .rank-gold {
+  background-image: linear-gradient(90deg, #ffe08a, #f5b82e 55%, #ffd55c);
+}
+[data-theme="dark"] .rank-purple {
+  color: #b77cff;
 }
