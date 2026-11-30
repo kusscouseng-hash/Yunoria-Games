@@ -72,3 +72,16 @@ export async function claimWeeklyQuest(quest: string): Promise<QuestResult> {
   const { data, error } = await supabase.rpc("claim_weekly_quest", { p_quest: quest });
   return error ? null : (data as QuestResult);
 }
+
+const REASONS = ["not_loading", "broken", "inappropriate", "other"] as const;
+export type ReportReason = (typeof REASONS)[number];
+
+/** Spiel melden (nur angemeldet). */
+export async function reportGame(key: string, reason: string, note: string): Promise<"ok" | "signin" | "error"> {
+  if (!KEY_RE.test(key) || !REASONS.includes(reason as ReportReason)) return "error";
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims?.sub) return "signin";
+  const { error } = await supabase.rpc("report_game", { p_key: key, p_reason: reason, p_note: note.slice(0, 300) });
+  return error ? "error" : "ok";
+}

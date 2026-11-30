@@ -4,7 +4,8 @@ import Link from "next/link";
 import { withLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { requireAdmin } from "@/lib/auth/admin";
-import { toggleHidden, togglePick } from "@/lib/arcade/picks-actions";
+import { resolveReports, toggleHidden, togglePick } from "@/lib/arcade/picks-actions";
+import { createClient } from "@/lib/supabase/server";
 import { activeSources, getHidden, getPicks, providerCatalog, providerInfo } from "@/lib/arcade/sources";
 import { type ArcadeCategory, type ArcadeSource } from "@/lib/arcade/types";
 import { SITE_CATEGORIES, isSiteCategory } from "@/lib/catalog";
@@ -94,6 +95,10 @@ async function AdminBody({ locale, searchParams }: { locale: Locale; searchParam
           </p>
         )}
       </div>
+
+      <Suspense fallback={null}>
+        <ReportsPanel locale={locale} />
+      </Suspense>
 
       <nav className="flex flex-wrap gap-2" aria-label="Quelle">
         {tabs.map((t) => (
@@ -234,5 +239,75 @@ async function AdminBody({ locale, searchParams }: { locale: Locale; searchParam
         </nav>
       )}
     </div>
+  );
+}
+
+const REASON_LABEL: Record<string, string> = {
+  not_loading: "lädt nicht",
+  broken: "kaputt",
+  inappropriate: "nicht für Kinder",
+  other: "anderes",
+};
+
+/** Offene Meldungen von Spielern („funktioniert nicht“ usw.) – nur sichtbar, wenn es welche gibt. */
+async function ReportsPanel({ locale }: { locale: Locale }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_game_reports");
+  if (error || !data?.length) return null;
+  const sources = activeSources();
+  const catalogs = await Promise.all(sources.map((s) => providerCatalog(s)));
+  const byKey = new Map(catalogs.flat().map((g) => [g.id.toLowerCase(), g]));
+  return (
+    <section className="rounded-2xl border-2 border-amber-400/60 bg-amber-400/10 p-4">
+      <h2 className="text-lg font-black">Meldungen von Spielern ({data.length})</h2>
+      <p className="mt-0.5 text-sm text-muted">Teste das Spiel. Ist es kaputt oder unpassend: „Verstecken“. Sonst: „Erledigt“.</p>
+      <ul className="mt-3 flex flex-col gap-2">
+        {data.map((r) => {
+          const g = byKey.get(r.game_key);
+          return (
+            <li key={r.game_key} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-2.5">
+              {g ? (
+                // eslint-disable-next-line @next/next/no-img-element -- Vorschaubild vom Anbieter
+                <img src={g.banner} alt="" className="h-12 w-16 rounded-lg object-cover" />
+              ) : (
+                <span className="h-12 w-16 rounded-lg bg-surface-3" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-bold">
+                  {g?.title ?? r.game_key} <span className="text-sm font-black text-amber-600 dark:text-amber-300">× {r.reports}</span>
+                </p>
+                <p className="text-xs text-muted">
+                  {Object.entries(r.reasons ?? {})
+                    .map(([k, n]) => `${REASON_LABEL[k] ?? k} (${n})`)
+                    .join(" · ")}
+                </p>
+                {r.notes?.length ? <p className="mt-0.5 line-clamp-2 text-xs italic text-subtle">„{r.notes.join("“ · „")}“</p> : null}
+              </div>
+              <div className="flex gap-1.5">
+                <a href={withLocale(locale, `/arcade/${g?.id ?? r.game_key}`)} target="_blank" rel="noopener" className="flex h-9 items-center rounded-lg bg-surface-2 px-3 text-sm font-semibold hover:bg-surface-3">
+                  Testen
+                </a>
+                {g && (
+                  <form action={toggleHidden}>
+                    <input type="hidden" name="source" value={g.source} />
+                    <input type="hidden" name="id" value={g.id} />
+                    <input type="hidden" name="mode" value="hide" />
+                    <button type="submit" className="h-9 rounded-lg border border-border-strong px-3 text-sm font-bold text-muted hover:text-foreground">
+                      Verstecken
+                    </button>
+                  </form>
+                )}
+                <form action={resolveReports}>
+                  <input type="hidden" name="key" value={r.game_key} />
+                  <button type="submit" className="h-9 rounded-lg bg-accent px-3 text-sm font-bold text-accent-foreground hover:bg-accent-hover">
+                    Erledigt
+                  </button>
+                </form>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

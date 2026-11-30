@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { PICKS_TAG, providerCatalog } from "./sources";
@@ -66,8 +66,21 @@ export async function toggleHidden(fd: FormData): Promise<void> {
     // Schon versteckt → doppelter Schlüssel, das ist egal
     await supabase.from("arcade_hidden").insert({ game_id: game.id, source: game.source, title: game.title, banner: game.banner });
     await supabase.from("arcade_picks").delete().eq("game_id", id);
+    // Offene Meldungen zu diesem Spiel sind damit erledigt (fehlt Migration G7 → egal)
+    await supabase.rpc("resolve_game_reports", { p_key: id.toLowerCase() });
   } else {
     return;
   }
   updateTag(PICKS_TAG);
+}
+
+/** Alle offenen Meldungen eines Spiels als erledigt markieren (nur Admins). */
+export async function resolveReports(fd: FormData): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "admin") return;
+  const key = String(fd.get("key") ?? "");
+  if (!/^[a-z0-9:-]{1,80}$/.test(key)) return;
+  const supabase = await createClient();
+  await supabase.rpc("resolve_game_reports", { p_key: key });
+  revalidatePath("/[lang]/admin/arcade", "page");
 }

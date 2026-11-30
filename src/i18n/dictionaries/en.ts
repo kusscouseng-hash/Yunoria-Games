@@ -141,6 +141,19 @@ export const en = {
     },
   },
   engage: {
+    report: {
+      button: "Report",
+      title: "What's wrong with this game?",
+      not_loading: "It doesn't load",
+      broken: "It's broken / buggy",
+      inappropriate: "Not suitable for kids",
+      other: "Something else",
+      note: "Details (optional)",
+      send: "Send report",
+      cancel: "Cancel",
+      thanks: "Thanks! We'll take a look.",
+      error: "That didn't work. Please try again later.",
+    },
     levelUp: {
       title: "Level up!",
       text: "You reached level {level}",

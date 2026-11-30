@@ -143,6 +143,19 @@ export const de: Dictionary = {
     },
   },
   engage: {
+    report: {
+      button: "Melden",
+      title: "Was stimmt mit dem Spiel nicht?",
+      not_loading: "Es lädt nicht",
+      broken: "Es ist kaputt / hat Fehler",
+      inappropriate: "Nicht für Kinder geeignet",
+      other: "Etwas anderes",
+      note: "Details (freiwillig)",
+      send: "Meldung senden",
+      cancel: "Abbrechen",
+      thanks: "Danke! Wir schauen es uns an.",
+      error: "Das hat nicht geklappt. Versuch es später noch mal.",
+    },
     levelUp: {
       title: "Level-Up!",
       text: "Du hast Level {level} erreicht",

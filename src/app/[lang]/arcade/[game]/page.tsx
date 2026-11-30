@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArcadePlayer } from "@/components/arcade/arcade-player";
 import { GameActions } from "@/components/arcade/game-actions";
+import { ReportButton } from "@/components/arcade/report-button";
 import { siteConfig } from "@/config/site";
 import type { RatingSummary } from "@/lib/arcade/actions";
 import { createClient } from "@/lib/supabase/server";
@@ -123,6 +124,7 @@ async function Actions({ game, locale, dict }: { game: ArcadeGame; locale: Local
   ]);
   const rating = (ratingRes.data as RatingSummary | null) ?? { up: 0, down: 0, mine: 0 };
   return (
+    <div className="flex flex-wrap items-center gap-1.5">
     <GameActions
       gameKey={key}
       title={game.title}
@@ -141,6 +143,8 @@ async function Actions({ game, locale, dict }: { game: ArcadeGame; locale: Local
         signInToUse: g.signInToUse,
       }}
     />
+    <ReportButton gameKey={key} signedIn={Boolean(user)} loginHref={`${withLocale(locale, "/login")}?next=${encodeURIComponent(here)}`} labels={g.report} />
+    </div>
   );
 }
 
