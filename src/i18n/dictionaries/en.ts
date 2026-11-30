@@ -66,6 +66,17 @@ export const en = {
     of: "of {total}",
   },
   guilds: {
+    goal: {
+      title: "Weekly goal",
+      text: "Collect {goal} XP together this week – everyone who helps gets a reward.",
+      progress: "{p} / {goal} XP",
+      done: "Goal reached!",
+      claim: "Claim +{xp} XP",
+      claimed: "Reward claimed",
+      needXp: "Earn at least 20 XP yourself this week to claim the reward.",
+      resets: "New goal in {time}",
+      onlyMembers: "Join to help reach the goal.",
+    },
     tiers: {
       squad: "Squad",
       clan: "Clan",

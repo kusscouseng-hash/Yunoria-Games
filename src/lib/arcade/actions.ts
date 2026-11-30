@@ -101,3 +101,11 @@ export async function claimEventStep(step: number): Promise<{ claimed: boolean; 
   const { data, error } = await supabase.rpc("claim_event_step", { p_step: step });
   return error ? null : (data as { claimed: boolean; xp: number });
 }
+
+/** Belohnung des Gilden-Wochenziels abholen. */
+export async function claimGuildGoal(): Promise<"ok" | "too_little" | "error"> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("claim_guild_goal");
+  if (error) return error.message.includes("too_little") ? "too_little" : "error";
+  return (data as { claimed: boolean } | null)?.claimed === false ? "error" : "ok";
+}

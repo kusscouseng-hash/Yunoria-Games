@@ -17,6 +17,7 @@ import { gameRankForLevel } from "@/lib/game-ranks";
 import { rankTier } from "@/lib/ranks";
 import type { GuildError } from "@/lib/guilds/actions";
 import { Icon } from "@/components/ui/icon";
+import { GuildGoal } from "@/components/guilds/guild-goal";
 
 type Props = PageProps<"/[lang]/guilds/[tag]">;
 
@@ -141,6 +142,11 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
         {sp.renamed && <p className="relative mt-3 text-sm font-semibold text-success">{t.renamed}</p>}
         {error && <p role="alert" className="relative mt-3 text-sm font-semibold text-accent-hover">{t.errors[error].replace("{level}", String(GUILD_MIN_LEVEL))}</p>}
       </section>
+
+      {/* Wochenziel */}
+      <Suspense fallback={null}>
+        <GuildGoal guildId={guild.id} isMember={Boolean(me)} dict={dict} />
+      </Suspense>
 
       {/* Mitglieder */}
       <section className="mt-8">

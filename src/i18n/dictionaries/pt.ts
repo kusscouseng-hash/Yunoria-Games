@@ -68,6 +68,17 @@ export const pt: Dictionary = {
     of: "de {total}",
   },
   guilds: {
+    goal: {
+      title: "Meta da semana",
+      text: "Juntem {goal} XP nesta semana – quem ajudar ganha um prêmio.",
+      progress: "{p} / {goal} XP",
+      done: "Meta alcançada!",
+      claim: "Pegar +{xp} XP",
+      claimed: "Prêmio pego",
+      needXp: "Ganhe pelo menos 20 XP nesta semana para pegar o prêmio.",
+      resets: "Nova meta em {time}",
+      onlyMembers: "Entre para ajudar a bater a meta.",
+    },
     tiers: {
       squad: "Esquadrão",
       clan: "Clã",

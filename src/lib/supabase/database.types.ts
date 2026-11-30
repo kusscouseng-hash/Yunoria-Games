@@ -348,6 +348,8 @@ export type Database = {
       top_rated_games: { Args: { p_limit?: number }; Returns: { game_key: string; up: number; down: number }[] };
       claim_daily_bonus: { Args: Record<string, never>; Returns: unknown };
       weekly_quests: { Args: Record<string, never>; Returns: unknown };
+      guild_goal: { Args: { p_guild: string }; Returns: unknown };
+      claim_guild_goal: { Args: Record<string, never>; Returns: unknown };
       current_event: { Args: Record<string, never>; Returns: { event: string; season: number; starts_at: string; ends_at: string; days_left: number }[] };
       event_progress: { Args: Record<string, never>; Returns: unknown };
       claim_event_step: { Args: { p_step: number }; Returns: unknown };

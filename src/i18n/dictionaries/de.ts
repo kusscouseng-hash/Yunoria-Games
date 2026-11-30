@@ -68,6 +68,17 @@ export const de: Dictionary = {
     of: "von {total}",
   },
   guilds: {
+    goal: {
+      title: "Wochenziel",
+      text: "Sammelt diese Woche zusammen {goal} XP – alle, die mithelfen, bekommen eine Belohnung.",
+      progress: "{p} / {goal} XP",
+      done: "Ziel geschafft!",
+      claim: "+{xp} XP abholen",
+      claimed: "Belohnung abgeholt",
+      needXp: "Sammle diese Woche selbst mindestens 20 XP, um die Belohnung abzuholen.",
+      resets: "Neues Ziel in {time}",
+      onlyMembers: "Tritt bei, um beim Ziel mitzuhelfen.",
+    },
     tiers: {
       squad: "Trupp",
       clan: "Clan",
