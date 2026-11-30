@@ -93,3 +93,11 @@ export async function setGameCosmetics(frame: string, title: string): Promise<bo
   const { error } = await supabase.rpc("set_game_cosmetics", { p_frame: frame, p_title: title });
   return !error;
 }
+
+/** Stufe des laufenden Saison-Events abholen. */
+export async function claimEventStep(step: number): Promise<{ claimed: boolean; xp: number } | null> {
+  if (![1, 2, 3].includes(step)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("claim_event_step", { p_step: step });
+  return error ? null : (data as { claimed: boolean; xp: number });
+}

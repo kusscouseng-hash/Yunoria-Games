@@ -12,7 +12,8 @@ export type Requirement =
   | { kind: "minutes"; n: number }
   | { kind: "ratings"; n: number }
   | { kind: "favorites"; n: number }
-  | { kind: "guild" };
+  | { kind: "guild" }
+  | { kind: "event"; id: "winter" | "spring" | "summer" | "halloween" };
 
 export const FRAMES = [
   { id: "none", req: { kind: "none" } },
@@ -24,6 +25,10 @@ export const FRAMES = [
   { id: "rainbow", req: { kind: "level", n: 100 } },
   { id: "flame", req: { kind: "streak", n: 7 } },
   { id: "explorer", req: { kind: "games", n: 25 } },
+  { id: "frost", req: { kind: "event", id: "winter" } },
+  { id: "blossom", req: { kind: "event", id: "spring" } },
+  { id: "sunny", req: { kind: "event", id: "summer" } },
+  { id: "pumpkin", req: { kind: "event", id: "halloween" } },
 ] as const satisfies readonly { id: string; req: Requirement }[];
 
 export const TITLES = [
@@ -38,6 +43,10 @@ export const TITLES = [
   { id: "collector", req: { kind: "favorites", n: 20 }, color: "#ec4899" },
   { id: "onfire", req: { kind: "streak", n: 7 }, color: "#f97316" },
   { id: "teamplayer", req: { kind: "guild" }, color: "#3b82f6" },
+  { id: "snowstar", req: { kind: "event", id: "winter" }, color: "#0ea5e9" },
+  { id: "springhunter", req: { kind: "event", id: "spring" }, color: "#db2777" },
+  { id: "summerstar", req: { kind: "event", id: "summer" }, color: "#ea580c" },
+  { id: "spooky", req: { kind: "event", id: "halloween" }, color: "#7c3aed" },
 ] as const satisfies readonly { id: string; req: Requirement; color: string }[];
 
 export type FrameId = (typeof FRAMES)[number]["id"];
@@ -54,7 +63,8 @@ export function titleColor(id: TitleId): string {
 }
 
 /** Ist eine Bedingung erfüllt? */
-export function meets(req: Requirement, level: number, s: BadgeStats | null): boolean {
+/** events = Events, deren letzte Stufe man schon einmal geschafft hat */
+export function meets(req: Requirement, level: number, s: BadgeStats | null, events: readonly string[] = []): boolean {
   switch (req.kind) {
     case "none":
       return true;
@@ -72,5 +82,7 @@ export function meets(req: Requirement, level: number, s: BadgeStats | null): bo
       return (s?.favorites ?? 0) >= req.n;
     case "guild":
       return Boolean(s?.in_guild);
+    case "event":
+      return events.includes(req.id);
   }
 }

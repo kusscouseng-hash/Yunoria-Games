@@ -6,6 +6,7 @@ import { Mosaic, TileRow } from "@/components/tiles/tile-grids";
 import { ButtonLink } from "@/components/ui/button";
 import { DailyBonus } from "@/components/engage/daily-bonus";
 import { WeeklyQuests } from "@/components/engage/weekly-quests";
+import { EventCard } from "@/components/engage/event-card";
 import { GuildOfWeek } from "@/components/engage/guild-of-week";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { withLocale, type Locale } from "@/i18n/config";
@@ -47,6 +48,9 @@ export default async function HomePage() {
       </Suspense>
       <Suspense fallback={null}>
         <ContinueCard locale={locale} dict={dict} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <EventCard locale={locale} dict={dict} />
       </Suspense>
 
       {/* Abteilungen gleich oben – bunte Knöpfe für jede Kategorie */}

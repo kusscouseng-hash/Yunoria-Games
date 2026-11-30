@@ -401,3 +401,41 @@ html[data-sidebar-hidden] .side-rail {
   .frame-rainbow::before,
   .frame-flame::before { animation: none; }
 }
+
+/* Event-Rahmen */
+.frame-frost { --frame-bg: linear-gradient(135deg, #0ea5e9, #e0f2fe 35%, #ffffff 50%, #bae6fd 65%, #6366f1); --frame-glow: rgb(125 211 252 / 0.7); }
+.frame-frost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 20% 25%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 75% 15%, #fff 0 1.2px, transparent 2px), radial-gradient(circle at 85% 70%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 30% 85%, #fff 0 1.2px, transparent 2px);
+  animation: frame-twinkle 2s ease-in-out infinite alternate;
+}
+.frame-blossom { --frame-bg: linear-gradient(135deg, #f9a8d4, #fff1f7 40%, #f472b6 60%, #86efac); --frame-glow: rgb(244 114 182 / 0.5); }
+.frame-sunny { --frame-bg: conic-gradient(from 0deg, #facc15, #fb923c, #fde047, #f97316, #facc15); --frame-glow: rgb(250 204 21 / 0.6); }
+.frame-pumpkin { --frame-bg: linear-gradient(135deg, #f97316, #fdba74 40%, #7c3aed 70%, #1e1b4b); --frame-glow: rgb(249 115 22 / 0.55); }
+@keyframes frame-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+
+/* Schneeflocken im Winter-Banner */
+.event-snow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.event-snow span {
+  position: absolute;
+  top: -10px;
+  color: #fff;
+  opacity: 0.85;
+  animation: snow-fall linear infinite;
+  text-shadow: 0 0 4px rgb(255 255 255 / 0.8);
+}
+@keyframes snow-fall {
+  to { transform: translate3d(var(--drift, 20px), 220px, 0) rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame-frost::after,
+  .event-snow span { animation: none; }
+}

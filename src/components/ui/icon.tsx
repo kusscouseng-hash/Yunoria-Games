@@ -5,10 +5,10 @@ import { cn } from "@/lib/cn";
  * liegen als SVG unter /public/icons/fluent. Sehen auf Handy, PC und iPad gleich aus.
  */
 export const ICON_NAMES = [
-  "balloon", "books", "brain", "calendar", "cat", "chess", "compass", "crown", "diamond", "dog",
+  "balloon", "blossom", "books", "brain", "calendar", "cat", "chess", "compass", "crown", "diamond", "dog",
   "fire", "friends", "games", "gem", "heart", "heart-empty", "home", "joystick", "lightning", "link", "lock",
-  "medal", "members", "palette", "paw", "pencil", "picture", "puzzle", "racing", "random", "shield",
-  "moon", "ninja", "soccer", "sparkles", "star", "stopwatch", "sun", "swords", "target", "thumbs-down", "thumbs-up", "trophy", "warning",
+  "medal", "members", "palette", "paw", "pencil", "picture", "pumpkin", "puzzle", "racing", "random", "shield",
+  "moon", "ninja", "snowflake", "soccer", "sparkles", "star", "stopwatch", "sun", "sunface", "swords", "target", "thumbs-down", "thumbs-up", "trophy", "warning",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

@@ -152,6 +152,27 @@ export const fr: Dictionary = {
     },
   },
   engage: {
+    events: {
+      names: {
+        winter: "Fête de l'hiver",
+        spring: "Chasse de printemps",
+        summer: "Été en folie",
+        halloween: "Nuit d'Halloween",
+      },
+      texts: {
+        winter: "Joue pendant la fête et débloque le cadre Givre et le titre Étoile des neiges – jusqu'au 6 janvier seulement !",
+        spring: "Joue au printemps et débloque le cadre Fleur et le titre Chasseur du printemps !",
+        summer: "Les vacances, c'est fait pour jouer : débloque le cadre Soleil et le titre Star de l'été !",
+        halloween: "Saison de la frousse ! Débloque le cadre Citrouille et le titre Effrayant !",
+      },
+      daysLeft: "Encore {n} jours",
+      lastDay: "Dernier jour !",
+      progress: "{m} sur {goal} minutes jouées",
+      claim: "+{xp} XP",
+      claimed: "Fait",
+      reward: "+ cadre et titre exclusifs",
+      signIn: "Connecte-toi pour participer",
+    },
     cosmetics: {
       heading: "Cadre et titre",
       frames: "Cadres de profil",
@@ -171,6 +192,10 @@ export const fr: Dictionary = {
         rainbow: "Arc-en-ciel",
         flame: "Flamme",
         explorer: "Explorateur",
+        frost: "Givre",
+        blossom: "Fleur",
+        sunny: "Soleil",
+        pumpkin: "Citrouille",
       },
       titleNames: {
         rookie: "Débutant",
@@ -184,6 +209,10 @@ export const fr: Dictionary = {
         collector: "Collectionneur",
         onfire: "En feu",
         teamplayer: "Coéquipier",
+        snowstar: "Étoile des neiges",
+        springhunter: "Chasseur du printemps",
+        summerstar: "Star de l'été",
+        spooky: "Effrayant",
       },
       req: {
         level: "Niveau {n}",
@@ -193,6 +222,7 @@ export const fr: Dictionary = {
         ratings: "{n} jeux notés",
         favorites: "{n} favoris",
         guild: "Rejoindre une escouade, un clan ou une guilde",
+        event: "Récompense de l'événement {event}",
       },
     },
     report: {

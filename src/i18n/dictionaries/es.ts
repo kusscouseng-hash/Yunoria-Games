@@ -152,6 +152,27 @@ export const es: Dictionary = {
     },
   },
   engage: {
+    events: {
+      names: {
+        winter: "Festival de Invierno",
+        spring: "Caza de Primavera",
+        summer: "Verano Total",
+        halloween: "Noche de Halloween",
+      },
+      texts: {
+        winter: "Juega durante el festival y desbloquea el marco Escarcha y el título Estrella de nieve. ¡Solo hasta el 6 de enero!",
+        spring: "¡Juega en primavera y desbloquea el marco Flor y el título Cazador de primavera!",
+        summer: "Vacaciones = hora de jugar: ¡desbloquea el marco Sol y el título Estrella del verano!",
+        halloween: "¡Temporada de sustos! Desbloquea el marco Calabaza y el título Terrorífico.",
+      },
+      daysLeft: "Quedan {n} días",
+      lastDay: "¡Último día!",
+      progress: "{m} de {goal} minutos jugados",
+      claim: "+{xp} XP",
+      claimed: "Hecho",
+      reward: "+ marco y título exclusivos",
+      signIn: "Inicia sesión para participar",
+    },
     cosmetics: {
       heading: "Marco y título",
       frames: "Marcos de perfil",
@@ -171,6 +192,10 @@ export const es: Dictionary = {
         rainbow: "Arcoíris",
         flame: "Llama",
         explorer: "Explorador",
+        frost: "Escarcha",
+        blossom: "Flor",
+        sunny: "Sol",
+        pumpkin: "Calabaza",
       },
       titleNames: {
         rookie: "Novato",
@@ -184,6 +209,10 @@ export const es: Dictionary = {
         collector: "Coleccionista",
         onfire: "En llamas",
         teamplayer: "Compañero",
+        snowstar: "Estrella de nieve",
+        springhunter: "Cazador de primavera",
+        summerstar: "Estrella del verano",
+        spooky: "Terrorífico",
       },
       req: {
         level: "Nivel {n}",
@@ -193,6 +222,7 @@ export const es: Dictionary = {
         ratings: "{n} juegos valorados",
         favorites: "{n} favoritos",
         guild: "Únete a un escuadrón, clan o gremio",
+        event: "Premio del evento {event}",
       },
     },
     report: {

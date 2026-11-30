@@ -152,6 +152,27 @@ export const de: Dictionary = {
     },
   },
   engage: {
+    events: {
+      names: {
+        winter: "Winterfest",
+        spring: "Frühlingsjagd",
+        summer: "Sommerspaß",
+        halloween: "Halloween-Nacht",
+      },
+      texts: {
+        winter: "Spiel während des Fests und schalte den Frost-Rahmen und den Titel „Schneestern“ frei – nur bis 6. Januar!",
+        spring: "Spiel im Frühling und schalte den Blüten-Rahmen und den Titel „Frühlingsjäger“ frei!",
+        summer: "Ferienzeit ist Spielzeit: Hol dir den Sonnen-Rahmen und den Titel „Sommerstar“!",
+        halloween: "Gruselzeit! Schalte den Kürbis-Rahmen und den Titel „Gruselig“ frei!",
+      },
+      daysLeft: "Noch {n} Tage",
+      lastDay: "Letzter Tag!",
+      progress: "{m} von {goal} Minuten gespielt",
+      claim: "+{xp} XP",
+      claimed: "Erledigt",
+      reward: "+ exklusiver Rahmen & Titel",
+      signIn: "Melde dich an, um mitzumachen",
+    },
     cosmetics: {
       heading: "Rahmen & Titel",
       frames: "Profilrahmen",
@@ -171,6 +192,10 @@ export const de: Dictionary = {
         rainbow: "Regenbogen",
         flame: "Flamme",
         explorer: "Entdecker",
+        frost: "Frost",
+        blossom: "Blüte",
+        sunny: "Sonne",
+        pumpkin: "Kürbis",
       },
       titleNames: {
         rookie: "Neuling",
@@ -184,6 +209,10 @@ export const de: Dictionary = {
         collector: "Sammler",
         onfire: "Feuer und Flamme",
         teamplayer: "Teamplayer",
+        snowstar: "Schneestern",
+        springhunter: "Frühlingsjäger",
+        summerstar: "Sommerstar",
+        spooky: "Gruselig",
       },
       req: {
         level: "Level {n}",
@@ -193,6 +222,7 @@ export const de: Dictionary = {
         ratings: "{n} Spiele bewertet",
         favorites: "{n} Favoriten",
         guild: "In einem Trupp, Clan oder einer Gilde sein",
+        event: "Belohnung: {event}",
       },
     },
     report: {

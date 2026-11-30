@@ -18,6 +18,7 @@ type Labels = {
   frameNames: Record<string, string>;
   titleNames: Record<string, string>;
   req: Record<Exclude<Requirement["kind"], "none">, string>;
+  eventNames?: Record<string, string>;
 };
 
 /** Auswahl von Rahmen und Titel. Gesperrtes ist sichtbar (mit Bedingung), aber nicht wählbar. */
@@ -41,7 +42,12 @@ export function CosmeticsPicker({
   const [t, setT] = useState(title);
   const [msg, setMsg] = useState<"" | "saved" | "error">("");
   const [pending, start] = useTransition();
-  const reqText = (r: Requirement) => (r.kind === "none" ? "" : labels.req[r.kind].replace("{n}", "n" in r ? String(r.n) : ""));
+  const reqText = (r: Requirement) =>
+    r.kind === "none"
+      ? ""
+      : r.kind === "event"
+        ? labels.req.event.replace("{event}", labels.eventNames?.[r.id] ?? r.id)
+        : labels.req[r.kind].replace("{n}", "n" in r ? String(r.n) : "");
   const changed = f !== frame || t !== title;
 
   return (

@@ -150,6 +150,27 @@ export const en = {
     },
   },
   engage: {
+    events: {
+      names: {
+        winter: "Winter Festival",
+        spring: "Spring Hunt",
+        summer: "Summer Splash",
+        halloween: "Halloween Night",
+      },
+      texts: {
+        winter: "Play during the festival and unlock the Frost frame and the Snow star title – only until January 6!",
+        spring: "Play in spring and unlock the Blossom frame and the Spring hunter title!",
+        summer: "Summer break means game time: unlock the Sunshine frame and the Summer star title!",
+        halloween: "Spooky season! Unlock the Pumpkin frame and the Spooky title!",
+      },
+      daysLeft: "{n} days left",
+      lastDay: "Last day!",
+      progress: "{m} of {goal} minutes played",
+      claim: "+{xp} XP",
+      claimed: "Done",
+      reward: "+ exclusive frame & title",
+      signIn: "Sign in to join the event",
+    },
     cosmetics: {
       heading: "Frame & title",
       frames: "Profile frames",
@@ -169,6 +190,10 @@ export const en = {
         rainbow: "Rainbow",
         flame: "Flame",
         explorer: "Explorer",
+        frost: "Frost",
+        blossom: "Blossom",
+        sunny: "Sunshine",
+        pumpkin: "Pumpkin",
       },
       titleNames: {
         rookie: "Rookie",
@@ -182,6 +207,10 @@ export const en = {
         collector: "Collector",
         onfire: "On fire",
         teamplayer: "Team player",
+        snowstar: "Snow star",
+        springhunter: "Spring hunter",
+        summerstar: "Summer star",
+        spooky: "Spooky",
       },
       req: {
         level: "Level {n}",
@@ -191,6 +220,7 @@ export const en = {
         ratings: "{n} games rated",
         favorites: "{n} favorites",
         guild: "Join a squad, clan or guild",
+        event: "{event} event reward",
       },
     },
     report: {

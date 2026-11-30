@@ -276,6 +276,7 @@ export type Database = {
       guilds: Table<GuildRow, never, never>;
       guild_members: Table<GuildMemberRow, never, never>;
       game_profiles: Table<GameProfileRow, never, never>;
+      game_event_claims: Table<{ user_id: string; event: string; season: number; step: number; xp: number; claimed_at: string }, never, never>;
       game_best_scores: Table<GameBestScoreRow, never, never>;
       game_recent: Table<{ user_id: string; game_key: string; played_at: string }, never, never>;
       game_favorites: Table<{ user_id: string; game_key: string; created_at: string }, never, never>;
@@ -347,6 +348,9 @@ export type Database = {
       top_rated_games: { Args: { p_limit?: number }; Returns: { game_key: string; up: number; down: number }[] };
       claim_daily_bonus: { Args: Record<string, never>; Returns: unknown };
       weekly_quests: { Args: Record<string, never>; Returns: unknown };
+      current_event: { Args: Record<string, never>; Returns: { event: string; season: number; starts_at: string; ends_at: string; days_left: number }[] };
+      event_progress: { Args: Record<string, never>; Returns: unknown };
+      claim_event_step: { Args: { p_step: number }; Returns: unknown };
       set_game_cosmetics: { Args: { p_frame: string; p_title: string }; Returns: undefined };
       guild_tiers: { Args: { p_ids: string[] }; Returns: { guild_id: string; tier: number; member_limit: number }[] };
       my_guild_tier: { Args: Record<string, never>; Returns: number };
