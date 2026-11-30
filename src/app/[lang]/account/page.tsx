@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { BadgesCard } from "@/components/engage/badge-list";
+import { WeeklyQuests } from "@/components/engage/weekly-quests";
 import { ActivityCalendar } from "@/components/profile/activity-calendar";
 import { GuildCard } from "@/components/guilds/guild-card";
 import { guildTagsFor } from "@/lib/guilds/queries";
@@ -186,6 +187,11 @@ async function AccountDetails({
           <Button type="submit">{a.saveSystem}</Button>
         </form>
       </Card>
+
+      {/* Wochen-Aufgaben */}
+      <Suspense fallback={null}>
+        <WeeklyQuests locale={locale} dict={dict} />
+      </Suspense>
 
       {/* Abzeichen */}
       <Suspense fallback={null}>

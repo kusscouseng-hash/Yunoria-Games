@@ -62,3 +62,13 @@ export async function claimDailyBonus(): Promise<DailyResult> {
   const { data, error } = await supabase.rpc("claim_daily_bonus");
   return error ? null : (data as DailyResult);
 }
+
+export type QuestResult = { claimed: boolean; xp: number } | null;
+
+/** Belohnung einer geschafften Wochen-Aufgabe abholen. */
+export async function claimWeeklyQuest(quest: string): Promise<QuestResult> {
+  if (!/^[a-z]{1,20}$/.test(quest)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("claim_weekly_quest", { p_quest: quest });
+  return error ? null : (data as QuestResult);
+}

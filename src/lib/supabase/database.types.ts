@@ -346,6 +346,8 @@ export type Database = {
       game_rating: { Args: { p_key: string }; Returns: unknown };
       top_rated_games: { Args: { p_limit?: number }; Returns: { game_key: string; up: number; down: number }[] };
       claim_daily_bonus: { Args: Record<string, never>; Returns: unknown };
+      weekly_quests: { Args: Record<string, never>; Returns: unknown };
+      claim_weekly_quest: { Args: { p_quest: string }; Returns: unknown };
       badge_stats: { Args: { p_user: string }; Returns: unknown };
       game_guild_of_week: {
         Args: Record<string, never>;

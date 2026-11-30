@@ -9,6 +9,7 @@ import { sidebarGroups } from "./sidebar";
 import { LoginButton, UserNav } from "./user-nav";
 import { Icon } from "@/components/ui/icon";
 import { ThemeToggle } from "./theme-toggle";
+import { SearchBox } from "./search-box";
 import { LanguageSelect, LanguageSwitcher } from "./language-switcher";
 import { AutoHideHeader } from "./auto-hide-header";
 
@@ -29,24 +30,11 @@ export async function SiteHeader() {
           <Logo compact />
         </Link>
 
-        <form action={withLocale(locale, "/search")} role="search" className="mx-auto flex min-w-0 max-w-xl flex-1">
-          <label className="relative flex w-full items-center">
-            <span className="sr-only">{c.searchPlaceholder}</span>
-            <svg className="pointer-events-none absolute left-3.5 text-subtle" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              type="search"
-              name="q"
-              required
-              minLength={2}
-              maxLength={60}
-              placeholder={c.searchPlaceholder}
-              className="h-11 w-full rounded-full border border-border bg-surface pl-10 pr-4 text-[15px] outline-none transition-colors placeholder:text-subtle focus:border-accent"
-            />
-          </label>
-        </form>
+        <SearchBox
+          action={withLocale(locale, "/search")}
+          suggestUrl={withLocale(locale, "/search/suggest")}
+          labels={{ placeholder: c.searchPlaceholder, all: c.searchAll, none: c.searchNone, categories: c.categories }}
+        />
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* 🎲 Zufallsspiel – normaler Link (kein Vorladen), damit jedes Mal neu gewürfelt wird */}

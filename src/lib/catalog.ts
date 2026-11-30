@@ -164,7 +164,24 @@ export function forListing(slug: SiteCategory | Collection, data: { own: Tile[];
 }
 
 export function searchTiles(tiles: Tile[], q: string): Tile[] {
-  const needle = q.trim().toLowerCase();
+  return rankSearch(tiles, q);
+}
+
+/**
+ * Suche nach Titel, die besten Treffer zuerst: Titel beginnt mit dem Suchwort →
+ * ein Wort im Titel beginnt damit → kommt irgendwo vor. Mehrere Wörter müssen alle vorkommen.
+ */
+export function rankSearch(tiles: Tile[], q: string): Tile[] {
+  const needle = q.trim().toLowerCase().replace(/\s+/g, " ");
   if (needle.length < 2) return [];
-  return tiles.filter((t) => t.title.toLowerCase().includes(needle));
+  const words = needle.split(" ");
+  const wordStart = new RegExp(`(^|[^a-z0-9])${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
+  const scored: { t: Tile; s: number }[] = [];
+  for (const t of tiles) {
+    const title = t.title.toLowerCase();
+    if (!words.every((w) => title.includes(w))) continue;
+    const s = title.startsWith(needle) ? 0 : wordStart.test(title) ? 1 : 2;
+    scored.push({ t, s });
+  }
+  return scored.sort((a, b) => a.s - b.s || a.t.title.length - b.t.title.length).map((x) => x.t);
 }

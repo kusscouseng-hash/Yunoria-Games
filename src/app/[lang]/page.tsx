@@ -5,6 +5,7 @@ import { GuildEmblem } from "@/components/guilds/guild-tag";
 import { Mosaic, TileRow } from "@/components/tiles/tile-grids";
 import { ButtonLink } from "@/components/ui/button";
 import { DailyBonus } from "@/components/engage/daily-bonus";
+import { WeeklyQuests } from "@/components/engage/weekly-quests";
 import { GuildOfWeek } from "@/components/engage/guild-of-week";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { withLocale, type Locale } from "@/i18n/config";
@@ -100,6 +101,9 @@ export default async function HomePage() {
         tiles={top}
         originalLabel={b.original}
       />
+      <Suspense fallback={null}>
+        <WeeklyQuests locale={locale} dict={dict} compact />
+      </Suspense>
       <Suspense fallback={null}>
         <TopRatedRow locale={locale} dict={dict} />
       </Suspense>
