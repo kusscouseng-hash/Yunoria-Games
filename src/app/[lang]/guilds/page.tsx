@@ -10,8 +10,8 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
-import { GUILD_MIN_LEVEL, getGuildBoard, guildTagsFor } from "@/lib/guilds/queries";
-import { levelFromXp } from "@/lib/levels";
+import { GUILD_MIN_LEVEL, GUILD_TIERS, getGuildBoard, getGuildTiers, guildTagsFor, tierFor, tierForLevel } from "@/lib/guilds/queries";
+import { levelFromXp, readingLevelFromXp } from "@/lib/levels";
 import { Icon } from "@/components/ui/icon";
 
 
@@ -56,8 +56,12 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
   const sp = await searchParams;
   const [user, board] = await Promise.all([getCurrentUser(), getGuildBoard("all", 100)]);
   const mine = user ? (await guildTagsFor([user.id])).get(user.id) ?? null : null;
-  const myLevel = user ? levelFromXp(Math.max(user.currentXp, user.gameXp)).level : 0;
-  const canCreate = !!user && (myLevel >= GUILD_MIN_LEVEL || user.role === "admin" || user.isOwner);
+  // Höheres Level aus Lesen (Scans-Formel) oder Spielen (Spiele-Formel)
+  const myLevel = user ? Math.max(readingLevelFromXp(user.currentXp), levelFromXp(user.gameXp).level) : 0;
+  const myTier = user ? (user.role === "admin" || user.isOwner ? 3 : tierForLevel(myLevel)) : 0;
+  const canCreate = myTier >= 1;
+  const nextTier = GUILD_TIERS.find((x) => x.tier > myTier);
+  const tiers = await getGuildTiers((board ?? []).map((g) => g.guild_id));
   const nf = new Intl.NumberFormat(intlLocale(locale));
   const rows = board ?? [];
   const guildHref = (tag: string) => withLocale(locale, `/guilds/${tag}`);
@@ -83,20 +87,39 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
           <div className="max-w-xl">
             <h2 className="flex items-center gap-2 text-xl font-black"><Icon name="shield" size={24} /> {t.createBox}</h2>
             <p className="mt-1 text-sm text-muted">{t.createBoxText}</p>
-            <span className="mt-3 inline-block rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-600 dark:text-amber-300">
-              {t.lockedLevel.replace("{level}", String(GUILD_MIN_LEVEL))}
-            </span>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {GUILD_TIERS.map((x) => (
+                <li
+                  key={x.key}
+                  className={cn(
+                    "rounded-xl border px-3 py-1.5 text-xs",
+                    myTier >= x.tier ? "border-accent bg-accent-soft" : "border-border bg-surface-2 opacity-80",
+                  )}
+                >
+                  <span className="block text-sm font-black">
+                    {myTier >= x.tier ? "✓ " : ""}
+                    {t.tiers[x.key]}
+                  </span>
+                  <span className="text-muted">{t.tierLine.replace("{level}", String(x.minLevel)).replace("{n}", String(x.limit))}</span>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="min-w-[220px] flex-1 sm:max-w-xs">
             {user && (
               <>
                 <div className="flex justify-between text-xs">
                   <span className="font-semibold">{t.yourLevel.replace("{level}", String(myLevel))}</span>
-                  <span className="text-subtle">{GUILD_MIN_LEVEL}</span>
+                  <span className="text-subtle">{nextTier?.minLevel ?? myLevel}</span>
                 </div>
                 <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-3">
-                  <div className="h-full bg-accent" style={{ width: `${Math.min(100, (myLevel / GUILD_MIN_LEVEL) * 100)}%` }} />
+                  <div className="h-full bg-accent" style={{ width: `${Math.min(100, nextTier ? (myLevel / nextTier.minLevel) * 100 : 100)}%` }} />
                 </div>
+                {myTier >= 1 && (
+                  <p className="mt-1.5 text-xs text-muted">
+                    {t.tierYou.replace("{name}", t.tiers[tierFor(myTier).key]).replace("{n}", String(tierFor(myTier).limit))}
+                  </p>
+                )}
               </>
             )}
             <div className="mt-3">
@@ -143,7 +166,11 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-bold">{g.name}</span>
                     <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
-                      <GuildTag tag={g.tag} color={g.color} /> <Icon name="members" size={14} /> {g.members}
+                      <GuildTag tag={g.tag} color={g.color} /> <Icon name="members" size={14} />{" "}
+                      {t.tierBadge
+                        .replace("{name}", t.tiers[tierFor(tiers.get(g.guild_id)?.tier ?? 3).key])
+                        .replace("{members}", String(g.members))
+                        .replace("{limit}", String(tiers.get(g.guild_id)?.limit ?? 30))}
                     </span>
                   </span>
                   <span className="text-right text-xs">

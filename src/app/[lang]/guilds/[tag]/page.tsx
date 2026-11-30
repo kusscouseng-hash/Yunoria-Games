@@ -11,7 +11,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { adminClearGuildImage, joinGuild, kickMember, leaveGuild, renameGuild, setMemberRole, updateGuild, updateGuildImage } from "@/lib/guilds/actions";
 import { AvatarForm } from "@/components/profile/avatar-form";
-import { GUILD_MEMBER_LIMIT, GUILD_MIN_LEVEL, getGuildByTag, getGuildRoster, guildTagsFor } from "@/lib/guilds/queries";
+import { GUILD_MIN_LEVEL, getGuildByTag, getGuildRoster, guildTagsFor, getGuildTiers, tierFor } from "@/lib/guilds/queries";
 import { levelFromXp } from "@/lib/levels";
 import { gameRankForLevel } from "@/lib/game-ranks";
 import { rankTier } from "@/lib/ranks";
@@ -55,7 +55,9 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
   const sp = await searchParams;
   const guild = await getGuildByTag(tag);
   if (!guild) notFound();
-  const [user, roster] = await Promise.all([getCurrentUser(), getGuildRoster(guild.id, "all")]);
+  const [user, roster, tiers] = await Promise.all([getCurrentUser(), getGuildRoster(guild.id, "all"), getGuildTiers([guild.id])]);
+  const tierInfo = tiers.get(guild.id) ?? { tier: 3, limit: 30 };
+  const limit = tierInfo.limit;
   const myGuild = user ? (await guildTagsFor([user.id])).get(user.id) ?? null : null;
   const me = user ? roster.find((m) => m.user_id === user.id) ?? null : null;
   const isLeader = me?.role === "leader";
@@ -63,7 +65,7 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
   const canRename = !renameAt;
   const isOfficer = me?.role === "officer";
   const totalXp = roster.reduce((s, m) => s + Number(m.game_xp), 0);
-  const full = roster.length >= GUILD_MEMBER_LIMIT;
+  const full = roster.length >= limit;
   const nf = new Intl.NumberFormat(intlLocale(locale));
   const df = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long" });
   const error = typeof sp.error === "string" && (ERRORS as string[]).includes(sp.error) ? (sp.error as GuildError) : null;
@@ -87,6 +89,7 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-black tracking-tight sm:text-3xl">{guild.name}</h1>
               <GuildTag tag={guild.tag} emblem={guild.emblem} color={guild.color} className="text-xs" />
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-black text-accent-hover">{t.tiers[tierFor(tierInfo.tier).key]}</span>
               <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", guild.is_open && !full ? "bg-success/15 text-success" : "bg-surface-3 text-muted")}>
                 {full ? t.full : guild.is_open ? t.open : t.closed}
               </span>
@@ -103,7 +106,7 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
           <div className="rounded-xl border border-border bg-surface-2/70 p-3">
             <p className="text-xl font-black tabular-nums">
               {roster.length}
-              <span className="text-sm text-subtle"> / {GUILD_MEMBER_LIMIT}</span>
+              <span className="text-sm text-subtle"> / {limit}</span>
             </p>
             <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">{t.members}</p>
           </div>

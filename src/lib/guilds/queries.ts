@@ -3,9 +3,38 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { isGameRankSystem } from "@/lib/game-ranks";
 import type { GuildColor, GuildRow } from "@/lib/supabase/database.types";
 
-/** Mindest-Level zum Gründen (steht in der Datenbank, Standard 100). */
-export const GUILD_MIN_LEVEL = 100;
-export const GUILD_MEMBER_LIMIT = 30;
+/**
+ * Gruppen-Stufen (Migration G8, gilt auch für Yunoria Scans):
+ * ab Level 25 Trupp (5), ab 50 Clan (10), ab 100 Gilde (25). Die Stufe hängt am Anführer.
+ */
+export const GUILD_TIERS = [
+  { tier: 1, key: "squad", minLevel: 25, limit: 5 },
+  { tier: 2, key: "clan", minLevel: 50, limit: 10 },
+  { tier: 3, key: "guild", minLevel: 100, limit: 25 },
+] as const;
+export type GuildTierKey = (typeof GUILD_TIERS)[number]["key"];
+/** Mindest-Level zum Gründen (kleinste Stufe) */
+export const GUILD_MIN_LEVEL = GUILD_TIERS[0].minLevel;
+
+export function tierFor(tier: number) {
+  return GUILD_TIERS.find((t) => t.tier === tier) ?? GUILD_TIERS[GUILD_TIERS.length - 1];
+}
+/** Stufe aus einem Level (für Anzeigen; die Datenbank prüft selbst) */
+export function tierForLevel(level: number): number {
+  let out = 0;
+  for (const t of GUILD_TIERS) if (level >= t.minLevel) out = t.tier;
+  return out;
+}
+
+/** Stufe und Platz mehrerer Gruppen. Fehlt Migration G8: alte Regel (Gilde, 30 Plätze). */
+export async function getGuildTiers(ids: string[]): Promise<Map<string, { tier: number; limit: number }>> {
+  const out = new Map<string, { tier: number; limit: number }>();
+  if (!ids.length) return out;
+  const { data, error } = await createPublicClient().rpc("guild_tiers", { p_ids: ids });
+  for (const id of ids) out.set(id, { tier: 3, limit: 30 });
+  if (!error) for (const r of data ?? []) out.set(r.guild_id, { tier: r.tier, limit: r.member_limit });
+  return out;
+}
 
 export type GuildTagInfo = { tag: string; name: string; emblem: string; color: GuildColor; image: string | null; role: string };
 

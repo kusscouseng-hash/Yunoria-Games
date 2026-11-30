@@ -7,8 +7,8 @@ import { withLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
-import { GUILD_MIN_LEVEL, guildTagsFor } from "@/lib/guilds/queries";
-import { levelFromXp } from "@/lib/levels";
+import { GUILD_MIN_LEVEL, GUILD_TIERS, guildTagsFor, tierFor, tierForLevel } from "@/lib/guilds/queries";
+import { levelFromXp, readingLevelFromXp } from "@/lib/levels";
 import { Icon } from "@/components/ui/icon";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,9 +38,11 @@ async function Content({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   if (!user) redirect(`${withLocale(locale, "/login")}?next=${encodeURIComponent(withLocale(locale, "/guilds/new"))}`);
   const mine = (await guildTagsFor([user.id])).get(user.id);
   if (mine) redirect(withLocale(locale, `/guilds/${mine.tag}`));
-  const { level } = levelFromXp(Math.max(user.currentXp, user.gameXp));
+  const level = Math.max(readingLevelFromXp(user.currentXp), levelFromXp(user.gameXp).level);
   const privileged = user.role === "admin" || user.isOwner;
-  const allowed = privileged || level >= GUILD_MIN_LEVEL;
+  const tier = privileged ? 3 : tierForLevel(level);
+  const allowed = tier >= 1;
+  const next = GUILD_TIERS.find((x) => x.tier > tier);
 
   return (
     <div className="mt-6 rounded-2xl border border-border bg-surface/80 p-5 sm:p-6">
@@ -52,6 +54,12 @@ async function Content({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-3">
           <div className="h-full bg-accent" style={{ width: `${Math.min(100, (level / GUILD_MIN_LEVEL) * 100)}%` }} />
         </div>
+        {allowed && (
+          <p className="mt-3 rounded-lg bg-accent-soft p-3 text-sm font-semibold">
+            {t.tierYou.replace("{name}", t.tiers[tierFor(tier).key]).replace("{n}", String(tierFor(tier).limit))}
+            {next && <span className="block text-xs font-normal text-muted">{t.tierNext.replace("{level}", String(next.minLevel)).replace("{name}", t.tiers[next.key]).replace("{n}", String(next.limit))}</span>}
+          </p>
+        )}
       </div>
       {allowed ? (
         <CreateGuildForm locale={locale} t={t} minLevel={GUILD_MIN_LEVEL} />

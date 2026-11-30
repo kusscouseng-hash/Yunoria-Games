@@ -66,6 +66,15 @@ export const en = {
     of: "of {total}",
   },
   guilds: {
+    tiers: {
+      squad: "Squad",
+      clan: "Clan",
+      guild: "Guild",
+    },
+    tierLine: "from level {level} · up to {n} members",
+    tierYou: "You can start a {name} with up to {n} members.",
+    tierNext: "At level {level} it grows into a {name} ({n} members).",
+    tierBadge: "{name} · {members}/{limit}",
     hubTitle: "Guilds",
     hubDescription: "Join a guild or found your own – read together and climb the guild ranking.",
     allGuilds: "All guilds",

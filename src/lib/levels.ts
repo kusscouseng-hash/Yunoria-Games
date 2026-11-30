@@ -46,6 +46,15 @@ export function levelFromXp(totalXp: number): LevelInfo {
   return { level, xpIntoLevel, xpForNext, progress: level >= MAX_LEVEL ? 1 : xpIntoLevel / xpForNext };
 }
 
+/** Lese-Level von Yunoria Scans (alte Formel: 100 + (L − 1) × 20 XP pro Level) – für die Gruppen-Stufe. */
+export function readingLevelFromXp(totalXp: number): number {
+  const xp = Math.max(0, Math.floor(Number.isFinite(totalXp) ? totalXp : 0));
+  let level = 1;
+  const total = (l: number) => (l - 1) * 100 + ((l - 1) * (l - 2) * 20) / 2;
+  while (level < MAX_LEVEL && total(level + 1) <= xp) level++;
+  return level;
+}
+
 /** Rang im gewählten System für ein Level – plus der nächste Rang (falls vorhanden). */
 export function rankForLevel(system: RankSystemId, level: number) {
   const ranks = RANK_SYSTEMS[system].ranks;

@@ -68,6 +68,15 @@ export const es: Dictionary = {
     of: "de {total}",
   },
   guilds: {
+    tiers: {
+      squad: "Escuadrón",
+      clan: "Clan",
+      guild: "Gremio",
+    },
+    tierLine: "desde nivel {level} · hasta {n} miembros",
+    tierYou: "Puedes crear un {name} de hasta {n} miembros.",
+    tierNext: "En el nivel {level} crece a {name} ({n} miembros).",
+    tierBadge: "{name} · {members}/{limit}",
     hubTitle: "Gremios",
     hubDescription: "Únete a un gremio o funda el tuyo: lean juntos y suban en la clasificación de gremios.",
     allGuilds: "Todos los gremios",

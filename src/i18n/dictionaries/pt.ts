@@ -68,6 +68,15 @@ export const pt: Dictionary = {
     of: "de {total}",
   },
   guilds: {
+    tiers: {
+      squad: "Esquadrão",
+      clan: "Clã",
+      guild: "Guilda",
+    },
+    tierLine: "a partir do nível {level} · até {n} membros",
+    tierYou: "Você pode criar um {name} com até {n} membros.",
+    tierNext: "No nível {level} vira {name} ({n} membros).",
+    tierBadge: "{name} · {members}/{limit}",
     hubTitle: "Guildas",
     hubDescription: "Entre em uma guilda ou crie a sua – leiam juntos e subam no ranking de guildas.",
     allGuilds: "Todas as guildas",
