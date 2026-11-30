@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { BadgesCard } from "@/components/engage/badge-list";
 import { WeeklyQuests } from "@/components/engage/weekly-quests";
+import { CosmeticsCard } from "@/components/engage/cosmetics-card";
+import { FramedAvatar, GameTitle } from "@/components/engage/framed-avatar";
 import { ActivityCalendar } from "@/components/profile/activity-calendar";
 import { GuildCard } from "@/components/guilds/guild-card";
 import { guildTagsFor } from "@/lib/guilds/queries";
@@ -86,7 +88,9 @@ async function AccountDetails({
       {/* Profil-Kopf mit Rang und Level */}
       <Card className="p-6">
         <div className="flex items-center gap-4">
-          <Avatar url={user.avatarUrl} name={user.username} size={64} className="border-2 border-accent/60" />
+          <FramedAvatar frame={user.gameFrame} size={64}>
+            <Avatar url={user.avatarUrl} name={user.username} size={64} className={user.gameFrame && user.gameFrame !== "none" ? "border-0" : "border-2 border-accent/60"} />
+          </FramedAvatar>
           <div className="min-w-0">
             <p className="truncate text-xl font-bold">{user.username}</p>
             <Link href={withLocale(locale, `/u/${encodeURIComponent(user.username)}`)} className="text-xs font-semibold text-accent-hover hover:underline">
@@ -94,6 +98,7 @@ async function AccountDetails({
             </Link>
             <div className="mt-1 flex flex-wrap gap-2">
               <UserBadge isOwner={user.isOwner} role={user.role} t={dict.badges} />
+              <GameTitle id={user.gameTitle} label={user.gameTitle ? (dict.engage.cosmetics.titleNames as Record<string, string>)[user.gameTitle] : undefined} />
               <Badge>
                 {system.label} · {rank.current.name}
               </Badge>
@@ -187,6 +192,11 @@ async function AccountDetails({
           <Button type="submit">{a.saveSystem}</Button>
         </form>
       </Card>
+
+      {/* Rahmen & Titel */}
+      <Suspense fallback={null}>
+        <CosmeticsCard user={user} dict={dict} />
+      </Suspense>
 
       {/* Wochen-Aufgaben */}
       <Suspense fallback={null}>

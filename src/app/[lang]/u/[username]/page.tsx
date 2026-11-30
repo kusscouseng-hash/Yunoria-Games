@@ -18,6 +18,7 @@ import { guildTagsFor } from "@/lib/guilds/queries";
 import { levelFromXp } from "@/lib/levels";
 import { rankTier } from "@/lib/ranks";
 import { createClient } from "@/lib/supabase/server";
+import { FramedAvatar, GameTitle } from "@/components/engage/framed-avatar";
 
 type Params = PageProps<"/[lang]/u/[username]">["params"];
 
@@ -47,7 +48,7 @@ async function Profile({ locale, dict, params }: { locale: Locale; dict: Diction
 
   const [guildMap, { data: game }, { data: bests }] = await Promise.all([
     guildTagsFor([p.id]),
-    supabase.from("game_profiles").select("xp, rank_system, games_played").eq("user_id", p.id).maybeSingle(),
+    supabase.from("game_profiles").select("*").eq("user_id", p.id).maybeSingle(),
     supabase.from("game_best_scores").select("game, score").eq("user_id", p.id),
   ]);
   const guild = guildMap.get(p.id) ?? null;
@@ -65,11 +66,17 @@ async function Profile({ locale, dict, params }: { locale: Locale; dict: Diction
     <div className="space-y-6">
       <Card className="p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <Avatar url={p.avatar_url} name={p.username} size={96} className="border-2 border-accent/60" />
+          <FramedAvatar frame={(game as { frame?: string } | null)?.frame} size={96} className="self-start sm:self-center">
+            <Avatar url={p.avatar_url} name={p.username} size={96} className={(game as { frame?: string } | null)?.frame && (game as { frame?: string }).frame !== "none" ? "border-0" : "border-2 border-accent/60"} />
+          </FramedAvatar>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-2xl font-black">{p.username}</h1>
               <UserBadge isOwner={p.is_owner} role={p.role} t={dict.badges} />
+              <GameTitle
+                id={(game as { title?: string | null } | null)?.title}
+                label={(dict.engage.cosmetics.titleNames as Record<string, string>)[(game as { title?: string | null } | null)?.title ?? ""]}
+              />
             </div>
             <p className={cn("mt-1 text-sm font-semibold", tier ? `rank-${tier}` : "text-accent-hover")}>
               {GAME_RANK_SYSTEMS[system].label} · {t.level.replace("{level}", String(lvl.level)).replace("{rank}", rank.current.name)}

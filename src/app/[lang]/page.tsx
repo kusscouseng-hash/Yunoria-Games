@@ -26,6 +26,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import type { GuildColor } from "@/lib/supabase/database.types";
 import { Icon } from "@/components/ui/icon";
+import { FramedAvatar } from "@/components/engage/framed-avatar";
 
 export default async function HomePage() {
   const { locale, dict } = await getDictionary();
@@ -407,12 +408,14 @@ async function MyStrip({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         className="grid items-center gap-3 rounded-xl transition-opacity hover:opacity-90 sm:grid-cols-[auto_1fr_1fr] sm:gap-5"
       >
         <div className="flex items-center gap-3">
-          <Avatar
-            url={user.avatarUrl}
-            name={user.username}
-            size={44}
-            className="border-2 border-accent/60"
-          />
+          <FramedAvatar frame={user.gameFrame} size={44}>
+            <Avatar
+              url={user.avatarUrl}
+              name={user.username}
+              size={44}
+              className={user.gameFrame && user.gameFrame !== "none" ? "border-0" : "border-2 border-accent/60"}
+            />
+          </FramedAvatar>
           <div className="min-w-0">
             <p className="truncate font-bold">{user.username}</p>
             <p className="text-xs font-semibold text-accent-hover">

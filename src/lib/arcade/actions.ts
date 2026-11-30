@@ -85,3 +85,11 @@ export async function reportGame(key: string, reason: string, note: string): Pro
   const { error } = await supabase.rpc("report_game", { p_key: key, p_reason: reason, p_note: note.slice(0, 300) });
   return error ? "error" : "ok";
 }
+
+/** Profilrahmen und Titel speichern (die Datenbank prüft, ob beides freigeschaltet ist). */
+export async function setGameCosmetics(frame: string, title: string): Promise<boolean> {
+  if (!/^[a-z]{1,20}$/.test(frame) || (title !== "" && !/^[a-z]{1,20}$/.test(title))) return false;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_game_cosmetics", { p_frame: frame, p_title: title });
+  return !error;
+}

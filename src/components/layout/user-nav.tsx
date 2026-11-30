@@ -7,6 +7,7 @@ import { Avatar } from "@/components/community/avatar";
 import { levelFromXp } from "@/lib/levels";
 import { LevelUpWatcher } from "@/components/engage/level-up";
 import type { ComponentProps } from "react";
+import { FramedAvatar } from "@/components/engage/framed-avatar";
 
 type Props = { locale: Locale; loginLabel: string; accountLabel: string; levelUpLabels?: ComponentProps<typeof LevelUpWatcher>["labels"] };
 
@@ -52,7 +53,9 @@ export async function UserNav({ locale, loginLabel, accountLabel, levelUpLabels 
       className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-2"
     >
       {user.avatarUrl ? (
-        <Avatar url={user.avatarUrl} name={user.username} size={32} />
+        <FramedAvatar frame={user.gameFrame} size={32}>
+          <Avatar url={user.avatarUrl} name={user.username} size={32} className={user.gameFrame && user.gameFrame !== "none" ? "border-0" : undefined} />
+        </FramedAvatar>
       ) : (
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-bold uppercase text-accent-foreground">
           {user.username.slice(0, 1)}

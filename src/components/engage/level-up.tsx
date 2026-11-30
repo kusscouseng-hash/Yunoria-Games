@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { levelFromXp } from "@/lib/levels";
 import { gameRankForLevel, type GameRankSystemId } from "@/lib/game-ranks";
 
@@ -64,7 +65,8 @@ export function LevelUpWatcher({ userId, xp, system, labels }: { userId: string;
   if (seen <= 0 || level <= seen) return null;
   const before = gameRankForLevel(system, seen).current.name;
   const after = gameRankForLevel(system, level).current.name;
-  return <LevelUpDialog level={level} rank={after !== before ? after : null} labels={labels} onClose={() => remember(level)} />;
+  // Direkt an <body> hängen: Die Kopfleiste (bewegt sich beim Scrollen) würde das Fenster sonst mitnehmen
+  return createPortal(<LevelUpDialog level={level} rank={after !== before ? after : null} labels={labels} onClose={() => remember(level)} />, document.body);
 }
 
 function LevelUpDialog({ level, rank, labels, onClose }: { level: number; rank: string | null; labels: Labels; onClose: () => void }) {

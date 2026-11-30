@@ -347,6 +347,7 @@ export type Database = {
       top_rated_games: { Args: { p_limit?: number }; Returns: { game_key: string; up: number; down: number }[] };
       claim_daily_bonus: { Args: Record<string, never>; Returns: unknown };
       weekly_quests: { Args: Record<string, never>; Returns: unknown };
+      set_game_cosmetics: { Args: { p_frame: string; p_title: string }; Returns: undefined };
       guild_tiers: { Args: { p_ids: string[] }; Returns: { guild_id: string; tier: number; member_limit: number }[] };
       my_guild_tier: { Args: Record<string, never>; Returns: number };
       report_game: { Args: { p_key: string; p_reason: string; p_note?: string }; Returns: undefined };

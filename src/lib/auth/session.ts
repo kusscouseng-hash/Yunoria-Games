@@ -27,6 +27,9 @@ export type CurrentUser = {
   /** Spiele-XP (getrennt von den Lese-XP) */
   gameXp: number;
   gameRankSystem: GameRankSystemId;
+  /** Profilrahmen und Titel (Migration G9) */
+  gameFrame: string | null;
+  gameTitle: string | null;
 };
 
 /**
@@ -55,7 +58,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   else for (const r of perSystem ?? []) systemXp[r.rank_system] = r.xp;
 
   // Spiele-Profil (fehlt, solange die Migration noch nicht lief oder noch nie gespielt wurde)
-  const { data: game } = await supabase.from("game_profiles").select("xp, rank_system").eq("user_id", userId).maybeSingle();
+  // "*": funktioniert auch, bevor Rahmen/Titel per Migration dazukommen
+  const { data: game } = await supabase.from("game_profiles").select("*").eq("user_id", userId).maybeSingle();
 
   return {
     id: userId,
@@ -75,5 +79,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     role: profile.role,
     gameXp: game?.xp ?? 0,
     gameRankSystem: isGameRankSystem(game?.rank_system) ? game.rank_system : "league",
+    gameFrame: (game as { frame?: string } | null)?.frame ?? null,
+    gameTitle: (game as { title?: string | null } | null)?.title ?? null,
   };
 });

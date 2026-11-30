@@ -18,6 +18,7 @@ import { GuildTag } from "@/components/guilds/guild-tag";
 import { PeriodNav } from "@/components/leaderboard/period-nav";
 import { getPlayerBoard, toPeriod, warmBoards, PERIODS, type Period } from "@/lib/leaderboard";
 import { Icon } from "@/components/ui/icon";
+import { FramedAvatar, GameTitle } from "@/components/engage/framed-avatar";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDictionary();
@@ -56,6 +57,8 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
   const mine = mineRow ? { place: mineRow.place, xp: mineRow.xp, total_players: rows.length } : null;
   const owners = new Set(board.owners);
   const guilds = new Map(Object.entries(board.guilds));
+  const looks = board.looks ?? {};
+  const titleNames = dict.engage.cosmetics.titleNames as Record<string, string>;
   const href = (p: Period) => `${withLocale(locale, "/leaderboard")}?period=${p}`;
   const nf = new Intl.NumberFormat(intlLocale(locale));
   const reset = period === "weekly" ? t.resetWeekly : period === "monthly" ? t.resetMonthly : t.resetAll;
@@ -122,7 +125,11 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
                       place: Number(r.place),
                       href: x.href,
                       name: r.username,
-                      picture: <Avatar url={r.avatar_url} name={r.username} size={84} className="border-0" />,
+                      picture: (
+                        <FramedAvatar frame={looks[r.user_id]?.frame} size={84}>
+                          <Avatar url={r.avatar_url} name={r.username} size={84} className="border-0" />
+                        </FramedAvatar>
+                      ),
                       round: true,
                       badge: (
                         <>
@@ -130,6 +137,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
                             {t.level} {x.level} · {x.rank.current.name}
                           </span>
                           {x.g && <GuildTag tag={x.g.tag} emblem={x.g.emblem} color={x.g.color} />}
+                          <GameTitle id={looks[r.user_id]?.title} label={titleNames[looks[r.user_id]?.title ?? ""]} />
                         </>
                       ),
                       score: nf.format(r.xp),
@@ -149,13 +157,18 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
                           key={r.user_id}
                           place={Number(r.place)}
                           href={x.href}
-                          picture={<Avatar url={r.avatar_url} name={r.username} size={40} />}
+                          picture={
+                            <FramedAvatar frame={looks[r.user_id]?.frame} size={40}>
+                              <Avatar url={r.avatar_url} name={r.username} size={40} className={looks[r.user_id]?.frame && looks[r.user_id]?.frame !== "none" ? "border-0" : undefined} />
+                            </FramedAvatar>
+                          }
                           name={r.username}
                           badge={
                             <>
                               {isMe && <span className="rounded bg-accent px-1.5 text-[10px] font-bold uppercase text-white">{t.you}</span>}
                               {x.g && <GuildTag tag={x.g.tag} emblem={x.g.emblem} color={x.g.color} />}
                               <UserBadge isOwner={owners.has(r.user_id)} role={r.role} t={dict.badges} />
+                              <GameTitle id={looks[r.user_id]?.title} label={titleNames[looks[r.user_id]?.title ?? ""]} />
                             </>
                           }
                           sub={
