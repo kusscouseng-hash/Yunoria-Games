@@ -88,8 +88,8 @@ export function PlayerStage({ children, header, labels }: { children: ReactNode;
   const full = fs || pseudo;
   // Im Vollbild: ganzer Bildschirm und größtes Spielfeld
   const style = { "--stage-h": full ? "100dvh" : lv.h } as CSSProperties;
-  const btn =
-    "flex h-9 min-w-9 items-center justify-center rounded-xl bg-surface-2 px-2.5 text-sm font-bold transition-colors hover:bg-surface-3 disabled:opacity-40";
+  const base = "flex h-9 min-w-9 items-center justify-center rounded-xl px-2.5 text-sm font-bold transition-colors disabled:opacity-40";
+  const btn = cn(base, "bg-surface-2 hover:bg-surface-3");
 
   return (
     <div className="space-y-3">
@@ -144,7 +144,7 @@ export function PlayerStage({ children, header, labels }: { children: ReactNode;
               <path d="m20 20-3.5-3.5M8 11h6M11 8v6" />
             </svg>
           </button>
-          <button type="button" onClick={toggleFullscreen} aria-label={full ? labels.exitFullscreen : labels.fullscreen} title={labels.fullscreen} className={cn(btn, "bg-accent text-white hover:bg-accent-hover")}>
+          <button type="button" onClick={toggleFullscreen} aria-label={full ? labels.exitFullscreen : labels.fullscreen} title={labels.fullscreen} className={cn(base, "bg-accent text-white hover:bg-accent-hover")}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
             </svg>

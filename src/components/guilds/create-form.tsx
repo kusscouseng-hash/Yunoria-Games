@@ -6,6 +6,7 @@ import { createGuild, type GuildFormState } from "@/lib/guilds/actions";
 import type { GuildColor } from "@/lib/supabase/database.types";
 import { cn } from "@/lib/cn";
 import { GuildEmblem, GuildTag, GUILD_COLOR_LIST } from "./guild-tag";
+import { Icon } from "@/components/ui/icon";
 
 const field = "h-11 w-full rounded-lg border border-border bg-surface-2 px-3 text-sm text-foreground focus:border-accent focus:outline-none";
 
@@ -63,7 +64,7 @@ export function CreateGuildForm({ locale, t, minLevel }: { locale: string; t: Di
         </div>
       </fieldset>
 
-      <p className="rounded-lg bg-surface-2 p-3 text-xs text-muted">🖼️ {t.imageAfter}</p>
+      <p className="flex items-center gap-2 rounded-lg bg-surface-2 p-3 text-xs text-muted"><Icon name="picture" size={18} /> {t.imageAfter}</p>
 
       {state.error && (
         <p role="alert" className="rounded-lg border border-accent/50 bg-accent-soft p-3 text-sm">

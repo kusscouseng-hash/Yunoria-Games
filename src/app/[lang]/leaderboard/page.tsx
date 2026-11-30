@@ -17,6 +17,7 @@ import { LeaderboardTabs } from "@/components/leaderboard/tabs";
 import { GuildTag } from "@/components/guilds/guild-tag";
 import { PeriodNav } from "@/components/leaderboard/period-nav";
 import { getPlayerBoard, toPeriod, warmBoards, PERIODS, type Period } from "@/lib/leaderboard";
+import { Icon } from "@/components/ui/icon";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDictionary();
@@ -30,7 +31,9 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/[lan
       <LeaderboardTabs locale={locale} active="readers" t={dict.guilds} />
       <div className="mt-6 text-center">
         <h1 className="inline-flex items-center gap-3 text-3xl font-black tracking-tight sm:text-4xl">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-2xl" aria-hidden="true">🏆</span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft" aria-hidden="true">
+            <Icon name="trophy" size={32} />
+          </span>
           {dict.leaderboard.title}
         </h1>
         <p className="mx-auto mt-2 max-w-xl text-sm text-muted">{dict.leaderboard.description}</p>

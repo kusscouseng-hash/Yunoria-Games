@@ -11,6 +11,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { GUILD_MIN_LEVEL, guildTagsFor } from "@/lib/guilds/queries";
 import { PeriodNav } from "@/components/leaderboard/period-nav";
 import { getCachedGuildBoard, toPeriod, warmBoards, PERIODS, type Period } from "@/lib/leaderboard";
+import { Icon } from "@/components/ui/icon";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDictionary();
@@ -25,7 +26,9 @@ export default async function GuildRankingPage({ searchParams }: PageProps<"/[la
       <LeaderboardTabs locale={locale} active="guilds" t={t} />
       <div className="mt-6 text-center">
         <h1 className="inline-flex items-center gap-3 text-3xl font-black tracking-tight sm:text-4xl">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-2xl" aria-hidden="true">🛡️</span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft" aria-hidden="true">
+            <Icon name="shield" size={32} />
+          </span>
           {t.title}
         </h1>
         <p className="mx-auto mt-2 max-w-xl text-sm text-muted">{t.description}</p>
@@ -70,7 +73,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
                 badge: <GuildTag tag={g.tag} color={g.color} />,
                 score: nf.format(g.xp),
                 scoreLabel: t.xp,
-                meta: <>👥 {g.members}</>,
+                meta: <><Icon name="members" size={14} /> {g.members}</>,
                 highlight: mine?.tag === g.tag,
               }))}
             />
@@ -84,7 +87,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
                     picture={<GuildEmblem image={g.image_url} tag={g.tag} color={g.color} size={40} />}
                     name={g.name}
                     badge={<GuildTag tag={g.tag} color={g.color} />}
-                    meta={<>👥 {g.members}</>}
+                    meta={<><Icon name="members" size={14} /> {g.members}</>}
                     score={nf.format(g.xp)}
                     scoreLabel={t.xp}
                     highlight={mine?.tag === g.tag}

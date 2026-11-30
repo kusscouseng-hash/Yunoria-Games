@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { toggleHidden, togglePick } from "@/lib/arcade/picks-actions";
 import { activeSources, getHidden, getPicks, providerCatalog, providerInfo } from "@/lib/arcade/sources";
 import { type ArcadeCategory, type ArcadeSource } from "@/lib/arcade/types";
-import { CATEGORY_ICON, SITE_CATEGORIES, isSiteCategory } from "@/lib/catalog";
+import { SITE_CATEGORIES, isSiteCategory } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -127,7 +127,7 @@ async function AdminBody({ locale, searchParams }: { locale: Locale; searchParam
             <option value="">Alle</option>
             {SITE_CATEGORIES.map((c) => (
               <option key={c} value={c}>
-                {CATEGORY_ICON[c]} {c}
+                {c}
               </option>
             ))}
           </select>
@@ -157,7 +157,7 @@ async function AdminBody({ locale, searchParams }: { locale: Locale; searchParam
                 <div className="flex flex-1 flex-col gap-2 p-3">
                   <p className="line-clamp-2 text-sm font-bold">{g.title}</p>
                   <p className="text-xs text-subtle">
-                    {g.category ? `${CATEGORY_ICON[g.category]} ${g.category} · ` : ""}
+                    {g.category ? `${g.category} · ` : ""}
                     {providerInfo(g.source).name}
                   </p>
                   {tab === "hidden" ? (

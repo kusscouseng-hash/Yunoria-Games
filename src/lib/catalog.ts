@@ -3,6 +3,7 @@ import { withLocale, type Locale } from "@/i18n/config";
 import { activeSources, getPicks, hiddenIds, providerCatalog } from "@/lib/arcade/sources";
 import type { ArcadeGame } from "@/lib/arcade/types";
 import { OWN_GAMES_ENABLED, VISIBLE_GAMES, type GameInfo, type GameSlug } from "@/lib/games/registry";
+import type { IconName } from "@/components/ui/icon";
 
 /**
  * Ein gemeinsamer Spielekatalog für die ganze Seite: eigene Spiele („Originals“)
@@ -16,19 +17,19 @@ const ALL_COLLECTIONS = ["new", "popular", "originals"] as const;
 export type Collection = (typeof ALL_COLLECTIONS)[number];
 export const COLLECTIONS: readonly Collection[] = OWN_GAMES_ENABLED ? ALL_COLLECTIONS : ALL_COLLECTIONS.filter((c) => c !== "originals");
 
-export const CATEGORY_ICON: Record<SiteCategory | Collection, string> = {
-  new: "✨",
-  popular: "🔥",
-  originals: "⭐",
-  action: "⚡",
-  puzzle: "🧩",
-  racing: "🏎️",
-  sports: "⚽",
-  brain: "🧠",
-  casual: "🎈",
-  creative: "🎨",
-  animals: "🐾",
-  strategy: "♟️",
+export const CATEGORY_ICON: Record<SiteCategory | Collection, IconName> = {
+  new: "sparkles",
+  popular: "fire",
+  originals: "star",
+  action: "lightning",
+  puzzle: "puzzle",
+  racing: "racing",
+  sports: "soccer",
+  brain: "brain",
+  casual: "balloon",
+  creative: "palette",
+  animals: "paw",
+  strategy: "chess",
 };
 
 /** Bunte Farbe je Kategorie (Symbol-Hintergrund in Seitenleiste und Überschriften) */

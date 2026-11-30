@@ -7,6 +7,7 @@ import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { sidebarGroups } from "./sidebar";
 import { LoginButton, UserNav } from "./user-nav";
+import { Icon } from "@/components/ui/icon";
 
 /** Obere Leiste: Menü + Logo links, große Suche in der Mitte, Konto rechts. */
 export async function SiteHeader() {
@@ -51,7 +52,7 @@ export async function SiteHeader() {
             aria-label={dict.engage.random}
             className="hidden h-10 items-center gap-2 rounded-full border border-border bg-surface px-3 text-sm font-bold transition-colors hover:border-accent sm:flex"
           >
-            <span aria-hidden="true" className="text-lg">🎲</span>
+            <Icon name="random" size={22} />
             <span className="hidden lg:inline">{dict.engage.random}</span>
           </a>
           <Suspense fallback={<LoginButton locale={locale} loginLabel={dict.nav.login} />}>

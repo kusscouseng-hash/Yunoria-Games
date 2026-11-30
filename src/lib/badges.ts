@@ -1,3 +1,5 @@
+import type { IconName } from "@/components/ui/icon";
+
 /**
  * Abzeichen – werden aus Zahlen berechnet (badge_stats in der Datenbank), nichts wird extra gespeichert.
  * Jede Stufe: Bronze → Silber → Gold.
@@ -12,12 +14,12 @@ export type BadgeStats = {
 };
 
 export const BADGES = [
-  { id: "explorer", icon: "🧭", stat: "games", goals: [5, 25, 100] },
-  { id: "marathon", icon: "⏱️", stat: "minutes", goals: [60, 600, 3000] },
-  { id: "streak", icon: "🔥", stat: "best_streak", goals: [3, 7, 30] },
-  { id: "collector", icon: "❤️", stat: "favorites", goals: [5, 20, 50] },
-  { id: "critic", icon: "👍", stat: "ratings", goals: [5, 25, 100] },
-  { id: "team", icon: "🛡️", stat: "in_guild", goals: [1] },
+  { id: "explorer", icon: "compass", stat: "games", goals: [5, 25, 100] },
+  { id: "marathon", icon: "stopwatch", stat: "minutes", goals: [60, 600, 3000] },
+  { id: "streak", icon: "fire", stat: "best_streak", goals: [3, 7, 30] },
+  { id: "collector", icon: "heart", stat: "favorites", goals: [5, 20, 50] },
+  { id: "critic", icon: "thumbs-up", stat: "ratings", goals: [5, 25, 100] },
+  { id: "team", icon: "shield", stat: "in_guild", goals: [1] },
 ] as const;
 
 export type BadgeId = (typeof BADGES)[number]["id"];
@@ -26,7 +28,7 @@ export type Tier = (typeof TIERS)[number];
 
 export type BadgeState = {
   id: BadgeId;
-  icon: string;
+  icon: IconName;
   /** erreichte Stufe (null = noch keine) */
   tier: Tier | null;
   value: number;

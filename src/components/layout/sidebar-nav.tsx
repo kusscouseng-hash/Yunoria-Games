@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
+import { Icon, type IconName } from "@/components/ui/icon";
 
-export type SidebarItem = { href: string; label: string; icon: string; tint: string; external?: boolean };
+export type SidebarItem = { href: string; label: string; icon: IconName; tint: string; external?: boolean };
 export type SidebarGroup = { title?: string; items: SidebarItem[] };
 
 /** Seitenleiste mit Symbolen; markiert die aktuelle Seite. */
@@ -57,10 +58,10 @@ export function SidebarList({
                 <>
                   <span
                     aria-hidden="true"
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-base"
-                    style={{ background: active ? item.tint : `${item.tint}33` }}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                    style={{ background: `${item.tint}${active ? "60" : "30"}`, boxShadow: active ? `inset 0 0 0 2px ${item.tint}` : undefined }}
                   >
-                    {item.icon}
+                    <Icon name={item.icon} size={22} />
                   </span>
                   <span className={cn("truncate", label)}>{item.label}</span>
                 </>

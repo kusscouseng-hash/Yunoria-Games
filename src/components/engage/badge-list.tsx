@@ -1,6 +1,7 @@
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { TIER_COLOR, badgeStates, type BadgeStats } from "@/lib/badges";
 import { cn } from "@/lib/cn";
+import { Icon } from "@/components/ui/icon";
 
 /** Abzeichen-Raster: erreichte Stufe farbig, sonst grau mit nächstem Ziel. */
 export function BadgeList({ stats, dict, compact = false }: { stats: BadgeStats; dict: Dictionary; compact?: boolean }) {
@@ -21,10 +22,10 @@ export function BadgeList({ stats, dict, compact = false }: { stats: BadgeStats;
           >
             <span
               aria-hidden="true"
-              className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl", !s.tier && "grayscale")}
+              className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-full", !s.tier && "grayscale")}
               style={{ background: color ? `${color}33` : "var(--color-surface-3)" }}
             >
-              {s.icon}
+              <Icon name={s.icon} size={28} />
             </span>
             {!compact && (
               <div className="min-w-0">
@@ -50,7 +51,9 @@ export async function BadgesCard({ userId, dict }: { userId: string; dict: Dicti
   if (error || !data) return null;
   return (
     <section className="rounded-[var(--radius-card)] border border-border bg-surface p-5 sm:p-6">
-      <h2 className="mb-4 text-lg font-bold">🏅 {dict.engage.badgesTitle}</h2>
+      <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
+        <Icon name="medal" size={24} /> {dict.engage.badgesTitle}
+      </h2>
       <BadgeList stats={data as BadgeStats} dict={dict} />
     </section>
   );

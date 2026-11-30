@@ -77,7 +77,7 @@ export const en = {
     image: "Guild picture",
     imageHint: "JPG, PNG or WebP. No sexual, violent or hateful content – otherwise it will be removed.",
     adminRemoveImage: "Remove picture (moderation)",
-    tabReaders: "Readers",
+    tabReaders: "Players",
     tabGuilds: "Guilds",
     title: "Guild Ranking",
     description: "Guilds ranked by the game XP their members earned.",

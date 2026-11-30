@@ -11,15 +11,15 @@ export function sidebarGroups(locale: Locale, dict: Dictionary): SidebarGroup[] 
   return [
     {
       items: [
-        { href: withLocale(locale, "/"), label: dict.nav.home, icon: "🏠", tint: "#7b5cff" },
-        { href: withLocale(locale, "/random"), label: dict.engage.random, icon: "🎲", tint: "#22d3ee", external: true },
+        { href: withLocale(locale, "/"), label: dict.nav.home, icon: "home", tint: "#7b5cff" },
+        { href: withLocale(locale, "/random"), label: dict.engage.random, icon: "random", tint: "#22d3ee", external: true },
         ...COLLECTIONS.map((k) => ({ href: withLocale(locale, `/c/${k}`), label: c.collections[k], icon: CATEGORY_ICON[k], tint: CATEGORY_TINT[k] })),
       ],
     },
     {
       items: [
-        { href: withLocale(locale, "/leaderboard"), label: dict.nav.leaderboard, icon: "🏆", tint: "#fbbf24" },
-        { href: withLocale(locale, "/guilds"), label: dict.nav.guilds, icon: "🛡️", tint: "#60a5fa" },
+        { href: withLocale(locale, "/leaderboard"), label: dict.nav.leaderboard, icon: "trophy", tint: "#fbbf24" },
+        { href: withLocale(locale, "/guilds"), label: dict.nav.guilds, icon: "shield", tint: "#60a5fa" },
       ],
     },
     {
@@ -27,7 +27,7 @@ export function sidebarGroups(locale: Locale, dict: Dictionary): SidebarGroup[] 
       items: SITE_CATEGORIES.map((k) => ({ href: withLocale(locale, `/c/${k}`), label: c.categories[k], icon: CATEGORY_ICON[k], tint: CATEGORY_TINT[k] })),
     },
     {
-      items: [{ href: siteConfig.sisterSite.url, label: siteConfig.sisterSite.name, icon: "📖", tint: "#f87171", external: true }],
+      items: [{ href: siteConfig.sisterSite.url, label: siteConfig.sisterSite.name, icon: "books", tint: "#f87171", external: true }],
     },
   ];
 }

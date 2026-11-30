@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { Mosaic } from "@/components/tiles/tile-grids";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { type Tile, CATEGORY_ICON, CATEGORY_TINT, COLLECTIONS, SITE_CATEGORIES, allTiles, forListing, isCollection, isSiteCategory } from "@/lib/catalog";
+import { Icon } from "@/components/ui/icon";
 
 export function generateStaticParams() {
   return [...COLLECTIONS, ...SITE_CATEGORIES].map((slug) => ({ slug }));
@@ -100,8 +101,8 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
   return (
     <div className="w-full px-4 py-5 sm:px-6">
       <div className="mb-5 flex items-center gap-3">
-        <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-2xl text-2xl" style={{ background: CATEGORY_TINT[slug] }}>
-          {CATEGORY_ICON[slug]}
+        <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-2xl shadow-sm" style={{ background: `${CATEGORY_TINT[slug]}38`, boxShadow: `inset 0 0 0 2px ${CATEGORY_TINT[slug]}70` }}>
+          <Icon name={CATEGORY_ICON[slug]} size={36} />
         </span>
         <div>
           <h1 className="text-2xl font-black tracking-tight sm:text-3xl">{labelFor(slug, b)}</h1>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Tile } from "@/lib/catalog";
 import { GameTile, WideTile } from "./game-tile";
 import { ScrollRow } from "./scroll-row";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 /**
  * Dichtes Mosaik aus quadratischen Kacheln. Einzelne Kacheln sind doppelt so groß
@@ -41,7 +42,7 @@ export function TileRow({
   tint?: string;
   size?: "md" | "lg";
   title: string;
-  icon?: string;
+  icon?: IconName;
   href?: string;
   showAll: string;
   tiles: Tile[];
@@ -53,8 +54,8 @@ export function TileRow({
       <div className="mb-2.5 flex items-end justify-between gap-3">
         <h2 className="flex items-center gap-2.5 text-xl font-black tracking-tight sm:text-2xl">
           {icon && (
-            <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-xl text-lg" style={{ background: tint ?? "var(--color-surface-2)" }}>
-              {icon}
+            <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl shadow-sm" style={tint ? { background: `${tint}38`, boxShadow: `inset 0 0 0 2px ${tint}70` } : { background: "var(--color-surface-2)" }}>
+              <Icon name={icon} size={26} />
             </span>
           )}
           {title}

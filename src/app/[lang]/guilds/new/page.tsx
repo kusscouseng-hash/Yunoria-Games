@@ -9,6 +9,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
 import { GUILD_MIN_LEVEL, guildTagsFor } from "@/lib/guilds/queries";
 import { levelFromXp } from "@/lib/levels";
+import { Icon } from "@/components/ui/icon";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDictionary();
@@ -22,7 +23,7 @@ export default async function NewGuildPage() {
       <Link href={withLocale(locale, "/guilds")} className="text-sm text-muted hover:text-foreground">
         ← {dict.guilds.hubTitle}
       </Link>
-      <h1 className="mt-2 text-3xl font-black tracking-tight">🛡️ {dict.guilds.createTitle}</h1>
+      <h1 className="mt-2 flex items-center gap-3 text-3xl font-black tracking-tight"><Icon name="shield" size={36} /> {dict.guilds.createTitle}</h1>
       <p className="mt-2 text-sm text-muted">{dict.guilds.createIntro}</p>
       <Suspense fallback={<div className="mt-6 h-96 animate-pulse rounded-2xl bg-surface" />}>
         <Content locale={locale} dict={dict} />

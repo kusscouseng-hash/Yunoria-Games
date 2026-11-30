@@ -2,28 +2,28 @@
 
 /*
  * Designsystem – Farben und Grundwerte
- * Freundliches Theme: tiefes Blau, lila Akzent, bunte Lichter (Türkis/Pink) im Hintergrund.
- * Alle Komponenten nutzen nur diese Tokens (z. B. bg-surface, text-muted, bg-accent).
+ * Helles, buntes Theme (wie Poki): himmelblauer Hintergrund, weiße Karten, kräftiger lila Akzent,
+ * bunte Lichter im Hintergrund. Alle Komponenten nutzen nur diese Tokens (z. B. bg-surface, text-muted).
  */
 @theme inline {
-  --color-background: #14183d;
-  --color-surface: #1d2254;
-  --color-surface-2: #282e6b;
-  --color-surface-3: #343b82;
-  --color-border: #343c7f;
-  --color-border-strong: #4a53a3;
+  --color-background: #dcefff;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef4ff;
+  --color-surface-3: #dde7fb;
+  --color-border: #cfdcf3;
+  --color-border-strong: #a9bce3;
 
-  --color-foreground: #f6f7ff;
-  --color-muted: #b9bfe8;
-  --color-subtle: #8c93c9;
+  --color-foreground: #17194a;
+  --color-muted: #454d7f;
+  --color-subtle: #6e76a3;
 
-  --color-accent: #7b5cff;
-  --color-accent-hover: #9d85ff;
-  --color-accent-soft: rgb(123 92 255 / 0.2);
+  --color-accent: #6c47ff;
+  --color-accent-hover: #5232e8;
+  --color-accent-soft: rgb(108 71 255 / 0.12);
   --color-accent-foreground: #ffffff;
 
-  --color-success: #22c55e;
-  --color-warning: #f59e0b;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -32,7 +32,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
@@ -41,7 +41,7 @@ body {
 }
 
 html {
-  background: radial-gradient(120% 80% at 50% -10%, #2a2f7a 0%, var(--color-background) 55%) fixed, var(--color-background);
+  background: linear-gradient(180deg, #c9e6ff 0%, var(--color-background) 40%, #f3e9ff 100%) fixed, var(--color-background);
 }
 
 body {
@@ -70,7 +70,7 @@ body::before {
   height: 55vw;
   left: -15vw;
   top: -20vw;
-  background: radial-gradient(circle, rgb(34 211 238 / 0.22), rgb(34 211 238 / 0.08) 35%, transparent 70%);
+  background: radial-gradient(circle, rgb(56 189 248 / 0.35), rgb(250 204 21 / 0.12) 40%, transparent 70%);
   animation: glow-a 26s ease-in-out infinite alternate;
 }
 
@@ -79,7 +79,7 @@ body::after {
   height: 50vw;
   right: -15vw;
   bottom: -20vw;
-  background: radial-gradient(circle, rgb(244 114 182 / 0.2), rgb(168 85 247 / 0.1) 40%, transparent 65%);
+  background: radial-gradient(circle, rgb(244 114 182 / 0.3), rgb(168 85 247 / 0.14) 40%, transparent 65%);
   animation: glow-b 32s ease-in-out infinite alternate;
 }
 
@@ -194,14 +194,14 @@ html[data-header-hidden] .reader-bar {
   font-weight: 800;
 }
 .rank-gold {
-  background: linear-gradient(90deg, #ffe08a, #f5b82e 55%, #ffd55c);
+  background: linear-gradient(90deg, #f59e0b, #d97706 55%, #f59e0b);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   font-weight: 700;
 }
 .rank-purple {
-  color: #b77cff;
+  color: #8b3dff;
   font-weight: 700;
 }
 
@@ -222,7 +222,7 @@ html[data-header-hidden] .reader-bar {
 .side-panel:hover,
 .side-panel:focus-within {
   width: 15rem;
-  box-shadow: 12px 0 32px rgb(0 0 0 / 0.45);
+  box-shadow: 12px 0 32px rgb(23 25 74 / 0.18);
 }
 /* Menü-Knopf oben links: Seitenleiste komplett ausblenden */
 html[data-sidebar-hidden] .side-rail {

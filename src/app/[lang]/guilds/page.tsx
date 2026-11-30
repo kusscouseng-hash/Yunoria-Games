@@ -12,6 +12,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { GUILD_MIN_LEVEL, getGuildBoard, guildTagsFor } from "@/lib/guilds/queries";
 import { levelFromXp } from "@/lib/levels";
+import { Icon } from "@/components/ui/icon";
 
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,13 +28,15 @@ export default async function GuildsPage({ searchParams }: PageProps<"/[lang]/gu
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="inline-flex items-center gap-3 text-3xl font-black tracking-tight sm:text-4xl">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-2xl" aria-hidden="true">🛡️</span>
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft" aria-hidden="true">
+            <Icon name="shield" size={32} />
+          </span>
             {t.hubTitle}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted">{t.hubDescription}</p>
         </div>
         <Link href={withLocale(locale, "/leaderboard/guilds")} className="text-sm font-semibold text-accent-hover hover:underline">
-          🏆 {t.title} →
+          <Icon name="trophy" size={18} /> {t.title} →
         </Link>
       </div>
       <Suspense fallback={null}>
@@ -78,9 +81,9 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
       <section className="mt-5 overflow-hidden rounded-2xl border border-accent/40 bg-gradient-to-br from-accent/20 via-surface/80 to-surface/80 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-xl">
-            <h2 className="text-xl font-black">🛡️ {t.createBox}</h2>
+            <h2 className="flex items-center gap-2 text-xl font-black"><Icon name="shield" size={24} /> {t.createBox}</h2>
             <p className="mt-1 text-sm text-muted">{t.createBoxText}</p>
-            <span className="mt-3 inline-block rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-300">
+            <span className="mt-3 inline-block rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-bold text-amber-600">
               {t.lockedLevel.replace("{level}", String(GUILD_MIN_LEVEL))}
             </span>
           </div>
@@ -140,7 +143,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-bold">{g.name}</span>
                     <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
-                      <GuildTag tag={g.tag} color={g.color} /> 👥 {g.members}
+                      <GuildTag tag={g.tag} color={g.color} /> <Icon name="members" size={14} /> {g.members}
                     </span>
                   </span>
                   <span className="text-right text-xs">

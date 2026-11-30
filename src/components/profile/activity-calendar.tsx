@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/cn";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 /**
  * Eigener Aktivitäts-Kalender (nur für einen selbst): jeder Kasten = ein Tag,
@@ -65,10 +66,10 @@ export async function ActivityCalendar({ t, locale, months, baseHref }: { t: Dic
   const nf = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US");
 
   const stats = [
-    { icon: "📖", value: nf.format(chapters), label: t.chapters },
-    { icon: "🔥", value: `${streak}`, label: t.streak },
-    { icon: "🏅", value: `${best}`, label: t.bestStreak },
-    { icon: "📅", value: nf.format(activeDays), label: t.activeDays },
+    { icon: "books", value: nf.format(chapters), label: t.chapters },
+    { icon: "fire", value: `${streak}`, label: t.streak },
+    { icon: "medal", value: `${best}`, label: t.bestStreak },
+    { icon: "calendar", value: nf.format(activeDays), label: t.activeDays },
   ];
 
   return (
@@ -76,7 +77,7 @@ export async function ActivityCalendar({ t, locale, months, baseHref }: { t: Dic
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">{t.title}</h2>
-          <p className="text-xs text-subtle">🔒 {t.private}</p>
+          <p className="text-xs text-subtle"><Icon name="lock" size={14} /> {t.private}</p>
         </div>
         <nav className="flex rounded-lg border border-border p-0.5" aria-label={t.range}>
           {RANGES.map((m) => (
@@ -96,7 +97,7 @@ export async function ActivityCalendar({ t, locale, months, baseHref }: { t: Dic
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-border bg-surface-2/60 p-3">
             <p className="text-lg font-black tabular-nums">
-              <span aria-hidden="true">{s.icon}</span> {s.value}
+              <Icon name={s.icon as IconName} size={18} /> {s.value}
             </p>
             <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">{s.label}</p>
           </div>

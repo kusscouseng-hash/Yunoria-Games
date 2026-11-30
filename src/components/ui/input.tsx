@@ -26,7 +26,7 @@ export function Input({ label, hint, error, id, name, className, ...props }: Inp
         {...props}
       />
       {error ? (
-        <p id={hintId} className="flex items-start gap-1.5 text-xs font-semibold text-red-300">
+        <p id={hintId} className="flex items-start gap-1.5 text-xs font-semibold text-red-600">
           <span aria-hidden="true">⚠</span>
           {error}
         </p>

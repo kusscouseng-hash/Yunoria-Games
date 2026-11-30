@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { claimDailyBonus } from "@/lib/arcade/actions";
 import { cn } from "@/lib/cn";
+import { Icon } from "@/components/ui/icon";
 
 type Labels = { title: string; claim: string; claimed: string; streak: string; best: string; got: string };
 
@@ -40,13 +41,13 @@ export function DailyBonus({
     <div className="flex items-center gap-3">
       <span
         aria-hidden="true"
-        className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-2xl", state.streak > 0 ? "bg-orange-500/25" : "bg-surface-3")}
+        className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl", state.streak > 0 ? "bg-orange-500/25" : "bg-surface-3")}
       >
-        🔥
+        <Icon name="fire" size={28} />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-black">
-          {labels.title} · <span className="text-orange-300">{labels.streak.replace("{n}", String(state.streak))}</span>
+          {labels.title} · <span className="text-orange-600">{labels.streak.replace("{n}", String(state.streak))}</span>
         </p>
         <p className="text-xs text-muted">
           {state.got > 0 ? labels.got.replace("{xp}", String(state.got)) + " " : ""}

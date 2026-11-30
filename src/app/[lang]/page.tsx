@@ -25,6 +25,7 @@ import { levelFromXp } from "@/lib/levels";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import type { GuildColor } from "@/lib/supabase/database.types";
+import { Icon } from "@/components/ui/icon";
 
 export default async function HomePage() {
   const { locale, dict } = await getDictionary();
@@ -57,10 +58,10 @@ export default async function HomePage() {
           >
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-base"
-              style={{ background: CATEGORY_TINT[cat] }}
+              className="flex h-9 w-9 items-center justify-center rounded-xl"
+              style={{ background: `${CATEGORY_TINT[cat]}38`, boxShadow: `inset 0 0 0 2px ${CATEGORY_TINT[cat]}66` }}
             >
-              {CATEGORY_ICON[cat]}
+              <Icon name={CATEGORY_ICON[cat]} size={24} />
             </span>
             {b.categories[cat]}
           </Link>
@@ -78,7 +79,7 @@ export default async function HomePage() {
         <TileRow
           size="lg"
           title={b.featuredRow}
-          icon="💎"
+          icon="gem"
           tint="#a78bfa"
           showAll={b.showAll}
           prevLabel={b.prev}
@@ -133,9 +134,9 @@ export default async function HomePage() {
           <h2 className="mb-3 flex items-center gap-2.5 text-xl font-black tracking-tight sm:text-2xl">
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-lg"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft ring-2 ring-accent/30"
             >
-              🎮
+              <Icon name="games" size={26} />
             </span>
             {b.allRow}
           </h2>
@@ -204,7 +205,7 @@ async function RecentRow({
   return (
     <TileRow
       title={b.recentRow}
-      icon="🕹️"
+      icon="joystick"
       tint="#38bdf8"
       showAll={b.showAll}
       prevLabel={b.prev}
@@ -262,7 +263,7 @@ async function FavoritesRow({
   return (
     <TileRow
       title={dict.engage.favoritesRow}
-      icon="❤️"
+      icon="heart"
       tint="#f472b6"
       showAll={b.showAll}
       prevLabel={b.prev}
@@ -294,7 +295,7 @@ async function TopRatedRow({
   return (
     <TileRow
       title={dict.engage.topRatedRow}
-      icon="👍"
+      icon="thumbs-up"
       tint="#34d399"
       showAll={b.showAll}
       prevLabel={b.prev}

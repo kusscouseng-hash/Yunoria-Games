@@ -387,7 +387,7 @@ export function RegisterForm({ t, locale }: Common) {
           </span>
         </label>
         {fieldError("terms") && (
-          <p className="-mt-2 flex items-start gap-1.5 text-xs font-semibold text-red-300">
+          <p className="-mt-2 flex items-start gap-1.5 text-xs font-semibold text-red-600">
             <span aria-hidden="true">⚠</span>
             {fieldError("terms")}
           </p>

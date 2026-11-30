@@ -16,6 +16,7 @@ import { levelFromXp } from "@/lib/levels";
 import { gameRankForLevel } from "@/lib/game-ranks";
 import { rankTier } from "@/lib/ranks";
 import type { GuildError } from "@/lib/guilds/actions";
+import { Icon } from "@/components/ui/icon";
 
 type Props = PageProps<"/[lang]/guilds/[tag]">;
 
@@ -141,7 +142,7 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
       {/* Mitglieder */}
       <section className="mt-8">
         <h2 className="text-lg font-bold">
-          👥 {t.members} <span className="text-sm font-medium text-subtle">({roster.length})</span>
+          <Icon name="members" size={22} /> {t.members} <span className="text-sm font-medium text-subtle">({roster.length})</span>
         </h2>
         <ol className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface/80">
           {roster.map((m, i) => {
@@ -158,8 +159,8 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
                     <Link href={withLocale(locale, `/u/${encodeURIComponent(m.username)}`)} className="truncate hover:text-accent-hover hover:underline">
                       {m.username}
                     </Link>
-                    <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-bold uppercase", m.role === "leader" ? "bg-amber-400/20 text-amber-300" : m.role === "officer" ? "bg-blue-500/20 text-blue-300" : "bg-surface-3 text-muted")}>
-                      {m.role === "leader" ? "👑 " : ""}
+                    <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-bold uppercase", m.role === "leader" ? "bg-amber-400/20 text-amber-600" : m.role === "officer" ? "bg-blue-500/20 text-blue-600" : "bg-surface-3 text-muted")}>
+                      {m.role === "leader" ? <Icon name="crown" size={14} className="mr-1" /> : null}
                       {t.roles[m.role]}
                     </span>
                   </p>
@@ -206,7 +207,7 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
           {hidden}
           <input type="hidden" name="guild_id" value={guild.id} />
           <button type="submit" className="rounded-lg border border-accent/50 px-3 py-1.5 text-xs font-semibold text-accent-hover hover:bg-accent-soft">
-            🛡️ {t.adminRemoveImage}
+            <Icon name="shield" size={16} /> {t.adminRemoveImage}
           </button>
         </form>
       )}
@@ -214,7 +215,7 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
       {/* Bearbeiten (nur Anführer) */}
       {isLeader && (
         <section className="mt-8 rounded-2xl border border-border bg-surface/80 p-5">
-          <h2 className="text-lg font-bold">✏️ {t.edit}</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold"><Icon name="pencil" size={20} /> {t.edit}</h2>
           <form action={renameGuild} className="mt-4 space-y-2">
             {hidden}
             <label className="block space-y-1.5">

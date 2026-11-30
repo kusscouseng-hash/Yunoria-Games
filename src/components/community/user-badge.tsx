@@ -1,11 +1,12 @@
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { Icon } from "@/components/ui/icon";
 
 /** Abzeichen neben dem Namen: Owner (Inhaber, gold) oder Team-Rolle. */
 export function UserBadge({ isOwner, role, t }: { isOwner?: boolean | null; role?: string | null; t: Dictionary["badges"] }) {
   if (isOwner) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded border border-amber-400/60 bg-amber-400/15 px-1.5 text-[10px] font-black uppercase tracking-wide text-amber-300">
-        👑 {t.owner}
+      <span className="inline-flex items-center gap-0.5 rounded border border-amber-400/60 bg-amber-400/15 px-1.5 text-[10px] font-black uppercase tracking-wide text-amber-600">
+        <Icon name="crown" size={12} /> {t.owner}
       </span>
     );
   }

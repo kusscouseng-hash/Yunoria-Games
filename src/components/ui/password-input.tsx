@@ -57,7 +57,7 @@ export function PasswordInput({ label, hint, error, showLabel, hideLabel, id, na
         </button>
       </div>
       {error ? (
-        <p id={hintId} className="flex items-start gap-1.5 text-xs font-semibold text-red-300">
+        <p id={hintId} className="flex items-start gap-1.5 text-xs font-semibold text-red-600">
           <span aria-hidden="true">⚠</span>
           {error}
         </p>
