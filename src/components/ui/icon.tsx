@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
  */
 export const ICON_NAMES = [
   "balloon", "books", "brain", "calendar", "cat", "chess", "compass", "crown", "diamond", "dog",
-  "fire", "games", "gem", "heart", "heart-empty", "home", "joystick", "lightning", "link", "lock",
+  "fire", "friends", "games", "gem", "heart", "heart-empty", "home", "joystick", "lightning", "link", "lock",
   "medal", "members", "palette", "paw", "pencil", "picture", "puzzle", "racing", "random", "shield",
   "moon", "ninja", "soccer", "sparkles", "star", "stopwatch", "sun", "swords", "target", "thumbs-down", "thumbs-up", "trophy", "warning",
 ] as const;

@@ -286,6 +286,7 @@ export const pt: Dictionary = {
     collections: {
       new: "Novos",
       popular: "Populares",
+      multiplayer: "Jogar com amigos",
       originals: "Originals",
     },
     categories: {

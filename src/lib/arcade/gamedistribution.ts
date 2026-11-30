@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { BLOCKED_WORDS, guessCategory, type ArcadeCategory, type ArcadeGame } from "./types";
+import { MULTI_TAG, MULTI_TEXT, BLOCKED_WORDS, guessCategory, type ArcadeCategory, type ArcadeGame } from "./types";
 
 /**
  * Spiele von GameDistribution (lizenzierter Spiele-Vertrieb von Azerion; Werbung läuft über
@@ -119,6 +119,7 @@ export async function getGameDistributionCatalog(): Promise<ArcadeGame[]> {
         icon,
         // Der Katalog hat kein Datum → nicht unter „Neu“ (die Reihenfolge des Feeds schwankt)
         published: 0,
+        multiplayer: [...(it.Tag ?? []), ...(it.Category ?? [])].some((t) => MULTI_TAG.test(String(t).trim())) || MULTI_TEXT.test(title),
       });
     }
   }

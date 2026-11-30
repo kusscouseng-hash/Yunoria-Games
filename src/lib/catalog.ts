@@ -13,13 +13,14 @@ export const SITE_CATEGORIES = ["action", "puzzle", "racing", "sports", "brain",
 export type SiteCategory = (typeof SITE_CATEGORIES)[number];
 
 /** Sammlungen in der Seitenleiste neben den Kategorien */
-const ALL_COLLECTIONS = ["new", "popular", "originals"] as const;
+const ALL_COLLECTIONS = ["new", "popular", "multiplayer", "originals"] as const;
 export type Collection = (typeof ALL_COLLECTIONS)[number];
 export const COLLECTIONS: readonly Collection[] = OWN_GAMES_ENABLED ? ALL_COLLECTIONS : ALL_COLLECTIONS.filter((c) => c !== "originals");
 
 export const CATEGORY_ICON: Record<SiteCategory | Collection, IconName> = {
   new: "sparkles",
   popular: "fire",
+  multiplayer: "friends",
   originals: "star",
   action: "lightning",
   puzzle: "puzzle",
@@ -36,6 +37,7 @@ export const CATEGORY_ICON: Record<SiteCategory | Collection, IconName> = {
 export const CATEGORY_TINT: Record<SiteCategory | Collection, string> = {
   new: "#facc15",
   popular: "#fb923c",
+  multiplayer: "#38bdf8",
   originals: "#a78bfa",
   action: "#fb7185",
   puzzle: "#34d399",
@@ -151,6 +153,11 @@ export function newest(tiles: Tile[]): Tile[] {
   return [...tiles].filter((t) => t.kind === "arcade").sort((a, b) => (b.kind === "arcade" ? b.published : 0) - (a.kind === "arcade" ? a.published : 0));
 }
 
+/** Spiele, die man mit anderen spielen kann (Mehrspieler, 2 Spieler, .io) */
+export function multiplayer(tiles: Tile[]): Tile[] {
+  return tiles.filter((t) => t.kind === "arcade" && t.game.multiplayer);
+}
+
 export function byCategory(tiles: Tile[], cat: SiteCategory): Tile[] {
   return tiles.filter((t) => t.category === cat);
 }
@@ -160,6 +167,7 @@ export function forListing(slug: SiteCategory | Collection, data: { own: Tile[];
   if (slug === "originals") return data.own;
   if (slug === "new") return newest(data.all);
   if (slug === "popular") return data.all;
+  if (slug === "multiplayer") return multiplayer(data.all);
   return byCategory(data.all, slug);
 }
 

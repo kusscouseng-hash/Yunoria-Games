@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { BLOCKED_WORDS, guessCategory, type ArcadeCategory, type ArcadeGame } from "./types";
+import { MULTI_TEXT, BLOCKED_WORDS, guessCategory, type ArcadeCategory, type ArcadeGame } from "./types";
 
 /**
  * Spiele von GamePix (lizenzierter Spiele-Vertrieb, Werbung läuft über GamePix
@@ -121,6 +121,7 @@ export async function getArcadeCatalog(sid: string): Promise<ArcadeGame[]> {
         banner,
         icon: icon.startsWith("https://img.gamepix.com/") ? icon : banner,
         published: Date.parse(it.date_published ?? "") || 0,
+        multiplayer: MULTI_TEXT.test(`${it.title} ${it.description ?? ""}`),
       });
     }
   }

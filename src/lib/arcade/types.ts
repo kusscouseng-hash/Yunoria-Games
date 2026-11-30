@@ -24,6 +24,8 @@ export type ArcadeGame = {
   icon: string;
   /** Zeitpunkt für „Neu“ (ms) */
   published: number;
+  /** Mit anderen spielbar (Mehrspieler, 2 Spieler, .io) – für „Mit Freunden spielen“ */
+  multiplayer?: boolean;
 };
 
 export function isArcadeSource(v: string): v is ArcadeSource {
@@ -54,6 +56,11 @@ export const PROVIDERS: Record<ArcadeSource, { name: string; privacyUrl: string;
  * Alle anderen Spiele dürfen rein – ausgesucht wird ohnehin von Hand im Admin-Bereich.
  */
 export const BLOCKED_WORDS = /\b(casino\w*|gambl\w*|slots?|slot machine|poker|roulette|blackjack|betting|jackpot)\b/i;
+
+/** Schlagwörter der Anbieter für Mehrspieler-Spiele */
+export const MULTI_TAG = /^(multiplayer|multi-player|two-player|2-player|2 player|2 players|two player|io|\.io|pvp|1v1|co-?op|local multiplayer)$/i;
+/** Hinweise im Titel/in der Beschreibung (wenn der Anbieter keine Schlagwörter liefert) */
+export const MULTI_TEXT = /\b(2[- ]?players?|two[- ]players?|multiplayer|multi-player|1v1|pvp|play with (a )?friends?|against (a )?friend)\b|\.io\b/i;
 
 /** Fallback-Kategorie für Spiele, deren Anbieter-Kategorie wir nicht kennen */
 export function guessCategory(text: string): ArcadeCategory {

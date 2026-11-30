@@ -18,8 +18,7 @@ import {
   SITE_CATEGORIES,
   allTiles,
   byCategory,
-  newest,
-} from "@/lib/catalog";
+  newest, multiplayer } from "@/lib/catalog";
 import { GAME_RANK_SYSTEMS, gameRankForLevel } from "@/lib/game-ranks";
 import { getGuildBoard } from "@/lib/guilds/queries";
 import { levelFromXp } from "@/lib/levels";
@@ -120,6 +119,18 @@ export default async function HomePage() {
         nextLabel={b.next}
         tiles={newest(data.all).slice(0, 16)}
         originalLabel={b.original}
+      />
+      <TileRow
+        title={b.collections.multiplayer}
+        icon={CATEGORY_ICON.multiplayer}
+        tint={CATEGORY_TINT.multiplayer}
+        href={withLocale(locale, "/c/multiplayer")}
+        showAll={b.showAll}
+        prevLabel={b.prev}
+        nextLabel={b.next}
+        tiles={multiplayer(data.all).slice(0, 16)}
+        originalLabel={b.original}
+        size="lg"
       />
       {SITE_CATEGORIES.map((cat) => (
         <TileRow

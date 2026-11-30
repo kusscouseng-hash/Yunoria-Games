@@ -1,6 +1,6 @@
 import "server-only";
 import catalog from "@/data/playgama.json";
-import { BLOCKED_WORDS, type ArcadeCategory, type ArcadeGame } from "./types";
+import { BLOCKED_WORDS, MULTI_TAG, MULTI_TEXT, type ArcadeCategory, type ArcadeGame } from "./types";
 
 /**
  * Spiele von Playgama Partners (lizenzierter Spiele-Vertrieb, Werbung läuft über Playgama,
@@ -69,6 +69,7 @@ export function getPlaygamaCatalog(): ArcadeGame[] {
       banner: e.b,
       icon: e.i,
       published: now - rank * 60_000,
+      multiplayer: e.g.some((g) => MULTI_TAG.test(g)) || MULTI_TEXT.test(e.t),
     }));
   return cached;
 }

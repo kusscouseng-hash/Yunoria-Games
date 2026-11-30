@@ -284,6 +284,7 @@ export const en = {
     collections: {
       new: "New",
       popular: "Popular",
+      multiplayer: "Play with friends",
       originals: "Originals",
     },
     categories: {
