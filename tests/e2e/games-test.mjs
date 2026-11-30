@@ -63,6 +63,7 @@ for (const vp of [{ name: "mobile", width: 390, height: 844, isMobile: true, has
     // Umschalter oben (ab Tablet-Breite) wechselt die Sprache auf derselben Seite
     if (vp.name === "desktop") {
       await p.goto(`${BASE}/en/c/puzzle`, { waitUntil: "load" });
+      await new Promise((r) => setTimeout(r, 1000)); // Seite erst bedienbar werden lassen
       await p.select('header select[aria-label="Language"]', "es");
       await p.waitForFunction(() => location.pathname === "/es/c/puzzle", { timeout: 10000 }).catch(() => {});
       check(new URL(p.url()).pathname === "/es/c/puzzle", `${vp.name} language switch → /es/c/puzzle (${new URL(p.url()).pathname})`);
