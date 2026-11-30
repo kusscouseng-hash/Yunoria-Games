@@ -141,6 +141,21 @@ export const en = {
     },
   },
   engage: {
+    cloak: {
+      button: "Stealth mode",
+      title: "Stealth mode",
+      desc: "Makes this tab look like a normal document.",
+      off: "Off",
+      doc: "Document",
+      notes: "Notes",
+      sheet: "Spreadsheet",
+      panic: "Hide screen now",
+      panicHint: "Shortcut: press Esc twice",
+      back: "Press Esc or double-click to go back",
+      docTitle: "Untitled document",
+      notesTitle: "My notes",
+      sheetTitle: "Untitled spreadsheet",
+    },
     quests: {
       title: "Weekly quests",
       resets: "New quests in {time}",

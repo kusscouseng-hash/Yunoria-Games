@@ -143,6 +143,21 @@ export const de: Dictionary = {
     },
   },
   engage: {
+    cloak: {
+      button: "Tarn-Modus",
+      title: "Tarn-Modus",
+      desc: "Lässt diesen Tab wie ein normales Dokument aussehen.",
+      off: "Aus",
+      doc: "Dokument",
+      notes: "Notizen",
+      sheet: "Tabelle",
+      panic: "Bildschirm jetzt verstecken",
+      panicHint: "Kurzbefehl: zweimal Esc drücken",
+      back: "Esc oder Doppelklick, um zurückzukehren",
+      docTitle: "Unbenanntes Dokument",
+      notesTitle: "Meine Notizen",
+      sheetTitle: "Unbenannte Tabelle",
+    },
     quests: {
       title: "Wochen-Aufgaben",
       resets: "Neue Aufgaben in {time}",

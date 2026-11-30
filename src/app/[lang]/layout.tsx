@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { Sidebar } from "@/components/layout/sidebar";
 import "../globals.css";
 import { THEME_SCRIPT } from "@/components/layout/theme-toggle";
+import { CloakController } from "@/components/layout/tab-cloak";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -57,6 +58,10 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         >
           {dict.a11y.skipToContent}
         </a>
+        <CloakController
+          titles={{ doc: dict.engage.cloak.docTitle, notes: dict.engage.cloak.notesTitle, sheet: dict.engage.cloak.sheetTitle }}
+          back={dict.engage.cloak.back}
+        />
         <SiteHeader />
         <div className="flex flex-1">
           <Sidebar />

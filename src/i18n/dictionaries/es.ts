@@ -143,6 +143,21 @@ export const es: Dictionary = {
     },
   },
   engage: {
+    cloak: {
+      button: "Modo sigilo",
+      title: "Modo sigilo",
+      desc: "Hace que esta pestaña parezca un documento normal.",
+      off: "No",
+      doc: "Documento",
+      notes: "Notas",
+      sheet: "Hoja de cálculo",
+      panic: "Ocultar pantalla ya",
+      panicHint: "Atajo: pulsa Esc dos veces",
+      back: "Pulsa Esc o haz doble clic para volver",
+      docTitle: "Documento sin título",
+      notesTitle: "Mis notas",
+      sheetTitle: "Hoja de cálculo sin título",
+    },
     quests: {
       title: "Misiones semanales",
       resets: "Nuevas misiones en {time}",

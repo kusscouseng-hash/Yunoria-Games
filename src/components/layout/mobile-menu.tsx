@@ -4,6 +4,8 @@ import { Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Locale } from "@/i18n/config";
 import { LanguageSelect, LanguageSwitcher } from "./language-switcher";
+import { CloakOptions } from "./tab-cloak";
+import type { ComponentProps } from "react";
 import { SidebarList, SidebarNav, type SidebarGroup } from "./sidebar-nav";
 
 const HIDE_KEY = "yg-sidebar-hidden";
@@ -13,10 +15,11 @@ type Props = {
   homeHref: string;
   locale: Locale;
   labels: { open: string; close: string; nav: string; language: string };
+  cloak: ComponentProps<typeof CloakOptions>["labels"];
 };
 
 /** Menü-Knopf links oben: schiebt auf Handys/Tablets die Seitenleiste herein. */
-export function MobileMenu({ groups, homeHref, locale, labels }: Props) {
+export function MobileMenu({ groups, homeHref, locale, labels, cloak }: Props) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -123,6 +126,9 @@ export function MobileMenu({ groups, homeHref, locale, labels }: Props) {
                 <Suspense fallback={<LanguageSelect current={locale} label={labels.language} wide />}>
                   <LanguageSwitcher current={locale} label={labels.language} wide />
                 </Suspense>
+              </div>
+              <div className="mt-4 rounded-2xl border border-border bg-surface p-3">
+                <CloakOptions labels={cloak} onDone={close} />
               </div>
               </div>
           </>,

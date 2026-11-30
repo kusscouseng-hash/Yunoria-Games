@@ -10,6 +10,7 @@ import { LoginButton, UserNav } from "./user-nav";
 import { Icon } from "@/components/ui/icon";
 import { ThemeToggle } from "./theme-toggle";
 import { SearchBox } from "./search-box";
+import { CloakButton } from "./tab-cloak";
 import { LanguageSelect, LanguageSwitcher } from "./language-switcher";
 import { AutoHideHeader } from "./auto-hide-header";
 
@@ -25,6 +26,7 @@ export async function SiteHeader() {
           homeHref={withLocale(locale, "/")}
           locale={locale}
           labels={{ open: dict.a11y.openMenu, close: dict.a11y.closeMenu, nav: dict.a11y.mobileNav, language: dict.a11y.language }}
+          cloak={dict.engage.cloak}
         />
         <Link href={withLocale(locale, "/")} aria-label={`${siteConfig.name} – ${dict.a11y.homeLink}`} className="shrink-0">
           <Logo compact />
@@ -51,6 +53,9 @@ export async function SiteHeader() {
             <Suspense fallback={<LanguageSelect current={locale} label={dict.a11y.language} />}>
               <LanguageSwitcher current={locale} label={dict.a11y.language} />
             </Suspense>
+          </div>
+          <div className="hidden md:block">
+            <CloakButton labels={dict.engage.cloak} />
           </div>
           <ThemeToggle toDark={dict.nav.darkMode} toLight={dict.nav.lightMode} />
           <Suspense fallback={<LoginButton locale={locale} loginLabel={dict.nav.login} />}>

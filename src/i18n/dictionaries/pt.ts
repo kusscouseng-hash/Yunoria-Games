@@ -143,6 +143,21 @@ export const pt: Dictionary = {
     },
   },
   engage: {
+    cloak: {
+      button: "Modo disfarce",
+      title: "Modo disfarce",
+      desc: "Faz esta aba parecer um documento normal.",
+      off: "Desligado",
+      doc: "Documento",
+      notes: "Notas",
+      sheet: "Planilha",
+      panic: "Esconder tela agora",
+      panicHint: "Atalho: aperte Esc duas vezes",
+      back: "Aperte Esc ou clique duas vezes para voltar",
+      docTitle: "Documento sem título",
+      notesTitle: "Minhas notas",
+      sheetTitle: "Planilha sem título",
+    },
     quests: {
       title: "Missões da semana",
       resets: "Novas missões em {time}",

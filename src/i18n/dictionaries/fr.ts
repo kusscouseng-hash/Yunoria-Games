@@ -143,6 +143,21 @@ export const fr: Dictionary = {
     },
   },
   engage: {
+    cloak: {
+      button: "Mode discret",
+      title: "Mode discret",
+      desc: "L'onglet ressemble à un document normal.",
+      off: "Désactivé",
+      doc: "Document",
+      notes: "Notes",
+      sheet: "Tableur",
+      panic: "Cacher l'écran",
+      panicHint: "Raccourci : appuie deux fois sur Échap",
+      back: "Appuie sur Échap ou double-clique pour revenir",
+      docTitle: "Document sans titre",
+      notesTitle: "Mes notes",
+      sheetTitle: "Feuille sans titre",
+    },
     quests: {
       title: "Quêtes de la semaine",
       resets: "Nouvelles quêtes dans {time}",
