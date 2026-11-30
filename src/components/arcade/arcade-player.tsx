@@ -54,6 +54,7 @@ export function ArcadePlayer({
   privacyUrl: string;
   t: Texts;
 }) {
+  const [frameReady, setFrameReady] = useState(false);
   const [accepted, setAccepted] = useState(false);
   // Wer schon einmal zugestimmt hat, bekommt das Spiel direkt
   const remembered = useSyncExternalStore(noSubscribe, storedConsent, () => false);
@@ -112,14 +113,22 @@ export function ArcadePlayer({
         style={{ aspectRatio: ratio, maxHeight: "var(--stage-h, 72vh)", maxWidth: `calc(var(--stage-h, 72vh) * ${Math.max(width, 1) / Math.max(height, 1)})` }}
       >
         {loaded ? (
+          <>
+          {/* Ladeanzeige auf dunklem Grund, bis das Spiel da ist (kein weißes Flackern) */}
+          <div className={`absolute inset-0 flex items-center justify-center transition-opacity duration-500 ${frameReady ? "pointer-events-none opacity-0" : "opacity-100"}`} aria-hidden="true">
+            <span className="h-10 w-10 animate-spin rounded-full border-4 border-white/20 border-t-white" />
+          </div>
           <iframe
             src={src}
             title={title}
-            className="absolute inset-0 h-full w-full"
+            onLoad={() => setFrameReady(true)}
+            style={{ colorScheme: "normal", backgroundColor: "#000" }}
+            className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${frameReady ? "opacity-100" : "opacity-0"}`}
             allow="autoplay; fullscreen; gamepad"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
           />
+          </>
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
             <p className="text-lg font-black text-white">{t.consentTitle}</p>

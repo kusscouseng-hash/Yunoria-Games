@@ -14,7 +14,7 @@ import { withLocale, type Locale, languageAlternates } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
-import { arcadeEmbedUrl, findArcadeGame, providerInfo } from "@/lib/arcade/sources";
+import { arcadeEmbedUrl, findArcadeGame, gameProvider } from "@/lib/arcade/sources";
 import type { ArcadeGame } from "@/lib/arcade/types";
 import { CATEGORY_ICON, allTiles, byCategory, type Tile } from "@/lib/catalog";
 
@@ -79,7 +79,7 @@ async function GameBody({ params }: { params: PageProps<"/[lang]/arcade/[game]">
   return (
     <GamePageLayout
       tile={tile}
-      subtitle={`${catLabel} · ${t.provider.replace("{provider}", providerInfo(tile.game.source).name)}`}
+      subtitle={`${catLabel} · ${(tile.game.creator ? t.byCreator.replace("{name}", tile.game.creator) + " · " : "") + t.provider.replace("{provider}", gameProvider(tile.game).name)}`}
       player={<Player game={tile.game} locale={locale} dict={dict} />}
       recommended={recommend(tile, data.all)}
       recommendedTitle={b.recommended}
@@ -157,7 +157,7 @@ async function Player({ game, locale, dict }: { game: ArcadeGame; locale: Locale
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   const src = arcadeEmbedUrl(game, `${proto}://${host}${here}`);
   if (!src) notFound();
-  const provider = providerInfo(game.source);
+  const provider = gameProvider(game);
   return (
     <ArcadePlayer
       src={src}

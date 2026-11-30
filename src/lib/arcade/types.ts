@@ -3,7 +3,8 @@
  * Die Anbieter-Dateien bringen ihre Spiele in diese Form und ordnen sie gleich einer
  * unserer Kategorien zu.
  */
-export const ARCADE_SOURCES = ["gpx", "gd", "pg"] as const;
+/** cm = Spiele von der Community (eingereicht und vom Admin freigegeben) */
+export const ARCADE_SOURCES = ["gpx", "gd", "pg", "cm"] as const;
 export type ArcadeSource = (typeof ARCADE_SOURCES)[number];
 
 /** Unsere eigenen Kategorien (müssen zu SITE_CATEGORIES in src/lib/catalog.ts passen) */
@@ -26,6 +27,9 @@ export type ArcadeGame = {
   published: number;
   /** Mit anderen spielbar (Mehrspieler, 2 Spieler, .io) – für „Mit Freunden spielen“ */
   multiplayer?: boolean;
+  /** Nur Community-Spiele: Adresse zum Einbetten und Name des Entwicklers */
+  embed?: string;
+  creator?: string;
 };
 
 export function isArcadeSource(v: string): v is ArcadeSource {
@@ -43,6 +47,11 @@ export const PROVIDERS: Record<ArcadeSource, { name: string; privacyUrl: string;
     name: "Playgama",
     privacyUrl: "https://playgama.com/confidential",
     imageHost: "https://static.playgama.com/",
+  },
+  cm: {
+    name: "Community",
+    privacyUrl: "",
+    imageHost: "https://",
   },
   gd: {
     name: "GameDistribution",

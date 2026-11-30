@@ -15,6 +15,11 @@ export async function SiteFooter() {
         </div>
         <nav aria-label={dict.a11y.legal}>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+            <li>
+              <Link href={withLocale(locale, "/submit")} className="font-semibold text-accent-hover transition-colors hover:text-foreground">
+                {dict.submitGame.nav}
+              </Link>
+            </li>
             {siteConfig.footerNav.map((item) => (
               <li key={item.href}>
                 <Link href={withLocale(locale, item.href)} className="transition-colors hover:text-foreground">

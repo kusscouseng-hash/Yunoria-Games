@@ -27,7 +27,10 @@ export function sidebarGroups(locale: Locale, dict: Dictionary): SidebarGroup[] 
       items: SITE_CATEGORIES.map((k) => ({ href: withLocale(locale, `/c/${k}`), label: c.categories[k], icon: CATEGORY_ICON[k], tint: CATEGORY_TINT[k] })),
     },
     {
-      items: [{ href: siteConfig.sisterSite.url, label: siteConfig.sisterSite.name, icon: "books", tint: "#f87171", external: true }],
+      items: [
+        { href: withLocale(locale, "/submit"), label: dict.submitGame.nav, icon: "pencil", tint: "#34d399" },
+        { href: siteConfig.sisterSite.url, label: siteConfig.sisterSite.name, icon: "books", tint: "#f87171", external: true },
+      ],
     },
   ];
 }

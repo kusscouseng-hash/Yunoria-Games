@@ -18,14 +18,15 @@ export async function togglePick(fd: FormData): Promise<void> {
   const source = String(fd.get("source") ?? "");
   const id = String(fd.get("id") ?? "");
   const mode = String(fd.get("mode") ?? "");
-  if (!isArcadeSource(source) || !/^[a-z0-9-]{1,120}$/.test(id)) return;
+  // Community-Spiele werden über die Freigabe gesteuert, nicht über Auswahl/Verstecken
+  if (!isArcadeSource(source) || source === "cm" || !/^[a-z0-9-]{1,120}$/.test(id)) return;
 
   const supabase = await createClient();
   if (mode === "remove") {
     await supabase.from("arcade_picks").delete().eq("game_id", id);
   } else if (mode === "add") {
     const game = (await providerCatalog(source)).find((g) => g.id === id);
-    if (!game) return;
+    if (!game || game.source === "cm") return;
     // Schon ausgewählt → Datenbank meldet doppelten Schlüssel, das ist egal
     await supabase.from("arcade_picks").insert({
       source: game.source,
@@ -55,14 +56,15 @@ export async function toggleHidden(fd: FormData): Promise<void> {
   const source = String(fd.get("source") ?? "");
   const id = String(fd.get("id") ?? "");
   const mode = String(fd.get("mode") ?? "");
-  if (!isArcadeSource(source) || !/^[a-z0-9-]{1,120}$/.test(id)) return;
+  // Community-Spiele werden über die Freigabe gesteuert, nicht über Auswahl/Verstecken
+  if (!isArcadeSource(source) || source === "cm" || !/^[a-z0-9-]{1,120}$/.test(id)) return;
 
   const supabase = await createClient();
   if (mode === "show") {
     await supabase.from("arcade_hidden").delete().eq("game_id", id);
   } else if (mode === "hide") {
     const game = (await providerCatalog(source)).find((g) => g.id === id);
-    if (!game) return;
+    if (!game || game.source === "cm") return;
     // Schon versteckt → doppelter Schlüssel, das ist egal
     await supabase.from("arcade_hidden").insert({ game_id: game.id, source: game.source, title: game.title, banner: game.banner });
     await supabase.from("arcade_picks").delete().eq("game_id", id);

@@ -42,9 +42,14 @@ export function PlayerStage({ children, header, labels }: { children: ReactNode;
   }, []);
 
   useEffect(() => {
-    const on = () => setFs(document.fullscreenElement === stageRef.current);
+    const d = document as Document & { webkitFullscreenElement?: Element | null };
+    const on = () => setFs((d.fullscreenElement ?? d.webkitFullscreenElement) === stageRef.current);
     document.addEventListener("fullscreenchange", on);
-    return () => document.removeEventListener("fullscreenchange", on);
+    document.addEventListener("webkitfullscreenchange", on);
+    return () => {
+      document.removeEventListener("fullscreenchange", on);
+      document.removeEventListener("webkitfullscreenchange", on);
+    };
   }, []);
 
   // Ersatz-Vollbild: Seite nicht scrollen, mit Escape schließen
@@ -53,10 +58,14 @@ export function PlayerStage({ children, header, labels }: { children: ReactNode;
     const html = document.documentElement;
     const prev = html.style.overflow;
     html.style.overflow = "hidden";
+    // Kopfleiste, Seitenleiste usw. ausblenden und Verschiebungen aufheben (siehe globals.css)
+    html.dataset.gameFs = "";
+    window.scrollTo(0, 0);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPseudo(false);
     window.addEventListener("keydown", onKey);
     return () => {
       html.style.overflow = prev;
+      delete html.dataset.gameFs;
       window.removeEventListener("keydown", onKey);
     };
   }, [pseudo]);
@@ -75,13 +84,29 @@ export function PlayerStage({ children, header, labels }: { children: ReactNode;
 
   function toggleFullscreen() {
     if (pseudo) return setPseudo(false);
-    if (document.fullscreenElement) {
+    const d = document as Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
+    if (d.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
       return;
     }
-    const el = stageRef.current;
-    if (!el?.requestFullscreen) return setPseudo(true);
-    el.requestFullscreen({ navigationUI: "hide" }).catch(() => setPseudo(true));
+    if (d.webkitFullscreenElement) {
+      d.webkitExitFullscreen?.();
+      return;
+    }
+    const el = stageRef.current as (HTMLDivElement & { webkitRequestFullscreen?: () => void }) | null;
+    if (!el) return;
+    // Echtes Vollbild (PC, Android); iPad-Safari kennt nur die webkit-Variante; iPhone gar keins → Ersatz
+    if (el.requestFullscreen) {
+      el.requestFullscreen({ navigationUI: "hide" }).catch(() => (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : setPseudo(true)));
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+      // Falls Safari es still ablehnt: nach kurzer Zeit Ersatz-Vollbild
+      window.setTimeout(() => {
+        if (!(document as Document & { webkitFullscreenElement?: Element | null }).webkitFullscreenElement) setPseudo(true);
+      }, 400);
+    } else {
+      setPseudo(true);
+    }
   }
 
   const lv = LEVELS[level];
@@ -99,8 +124,8 @@ export function PlayerStage({ children, header, labels }: { children: ReactNode;
         data-fs={full ? "" : undefined}
         className={cn(
           "relative",
-          full && "flex h-dvh w-screen items-center justify-center overflow-auto bg-black",
-          pseudo && "fixed inset-0 z-[100]",
+          full && "flex h-dvh w-full items-center justify-center overflow-hidden bg-black",
+          pseudo && "game-pseudo-fs fixed inset-0 z-[300]",
         )}
       >
         <div className="w-full">

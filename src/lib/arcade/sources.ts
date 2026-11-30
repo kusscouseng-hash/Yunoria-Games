@@ -5,6 +5,7 @@ import { embedUrl, gamepixSid, getArcadeCatalog } from "./gamepix";
 import { gameDistributionEnabled, gdEmbedUrl, getGameDistributionCatalog } from "./gamedistribution";
 import { getPlaygamaCatalog, pgEmbedUrl, playgamaClid } from "./playgama";
 import { PROVIDERS, isArcadeSource, type ArcadeCategory, type ArcadeGame, type ArcadeSource } from "./types";
+import { communityHost, getCommunityCatalog } from "./community";
 
 /**
  * Alle Partner-Spiele an einer Stelle: vollständige Kataloge der Anbieter (für den
@@ -103,6 +104,7 @@ export async function hiddenIds(): Promise<Set<string>> {
 /** Ein Spiel finden – erst in der Auswahl, dann in den Katalogen (alte Links, Vorschau im Admin) */
 export async function findArcadeGame(id: string): Promise<ArcadeGame | null> {
   if ((await hiddenIds()).has(id)) return null;
+  if (id.startsWith("cm-")) return (await getCommunityCatalog()).find((g) => g.id === id) ?? null;
   const picks = await getPicks();
   const picked = picks?.find((g) => g.id === id);
   if (picked) return activeSources().includes(picked.source) ? picked : null;
@@ -113,6 +115,7 @@ export async function findArcadeGame(id: string): Promise<ArcadeGame | null> {
 
 /** iframe-Adresse. referrer = vollständige Adresse unserer Spielseite. */
 export function arcadeEmbedUrl(game: ArcadeGame, referrer: string): string | null {
+  if (game.source === "cm") return game.embed ?? null;
   if (game.source === "gpx") {
     const sid = gamepixSid();
     return sid ? embedUrl(game.id, sid) : null;
@@ -126,4 +129,9 @@ export function arcadeEmbedUrl(game: ArcadeGame, referrer: string): string | nul
 
 export function providerInfo(source: ArcadeSource) {
   return PROVIDERS[source];
+}
+
+/** Anbieter eines bestimmten Spiels (bei Community-Spielen die Plattform, z. B. itch.io) */
+export function gameProvider(game: ArcadeGame): { name: string; privacyUrl: string } {
+  return game.source === "cm" && game.embed ? communityHost(game.embed) : PROVIDERS[game.source];
 }

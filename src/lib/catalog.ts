@@ -1,6 +1,7 @@
 import "server-only";
 import { withLocale, type Locale, tr } from "@/i18n/config";
 import { activeSources, getPicks, hiddenIds, providerCatalog } from "@/lib/arcade/sources";
+import { getCommunityCatalog } from "@/lib/arcade/community";
 import type { ArcadeGame } from "@/lib/arcade/types";
 import { OWN_GAMES_ENABLED, VISIBLE_GAMES, type GameInfo, type GameSlug } from "@/lib/games/registry";
 import type { IconName } from "@/components/ui/icon";
@@ -110,10 +111,11 @@ export function ownTiles(locale: Locale): Tile[] {
  */
 export async function arcadeTiles(locale: Locale): Promise<Tile[]> {
   const active = activeSources();
-  if (active.length === 0) return [];
-  const [picks, hidden, ...catalogs] = await Promise.all([getPicks(), hiddenIds(), ...active.map((s) => providerCatalog(s))]);
-  const featured = (picks ?? []).filter((g) => active.includes(g.source));
-  const featuredIds = new Set(featured.map((g) => g.id));
+  const [community, picks, hidden, ...catalogs] = await Promise.all([getCommunityCatalog(), getPicks(), hiddenIds(), ...active.map((s) => providerCatalog(s))]);
+  // Community-Spiele gleich nach der Admin-Auswahl, damit neue Werke gesehen werden
+  const featured = [...(picks ?? []).filter((g) => active.includes(g.source)), ...community];
+  // „Empfohlen“-Markierung nur für die Admin-Auswahl, nicht für Community-Spiele
+  const featuredIds = new Set((picks ?? []).map((g) => g.id));
 
   // Kataloge reißverschlussartig mischen, damit in jeder Reihe beide Partner vorkommen
   const mixed: ArcadeGame[] = [];

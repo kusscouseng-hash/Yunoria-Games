@@ -6,6 +6,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { requireAdmin } from "@/lib/auth/admin";
 import { adminDeleteChatMessage, dismissChatReports, resolveReports, toggleHidden, togglePick } from "@/lib/arcade/picks-actions";
 import { createClient } from "@/lib/supabase/server";
+import { reviewCommunityGame } from "@/lib/community/actions";
 import { activeSources, getHidden, getPicks, providerCatalog, providerInfo } from "@/lib/arcade/sources";
 import { type ArcadeCategory, type ArcadeSource } from "@/lib/arcade/types";
 import { SITE_CATEGORIES, isSiteCategory } from "@/lib/catalog";
@@ -101,6 +102,9 @@ async function AdminBody({ locale, searchParams }: { locale: Locale; searchParam
       </Suspense>
       <Suspense fallback={null}>
         <ChatReportsPanel />
+      </Suspense>
+      <Suspense fallback={null}>
+        <CommunityPanel locale={locale} />
       </Suspense>
 
       <nav className="flex flex-wrap gap-2" aria-label="Quelle">
@@ -351,6 +355,93 @@ async function ChatReportsPanel() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** Eingereichte Community-Spiele prüfen: testen, Rechte checken, freigeben oder ablehnen. */
+async function CommunityPanel({ locale }: { locale: Locale }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("community_games")
+    .select("id, slug, title, description, category, embed_url, cover_url, proof_url, status, created_at, owner_id")
+    .in("status", ["pending", "approved"])
+    .order("created_at", { ascending: true })
+    .limit(200);
+  if (error || !data?.length) return null;
+  const { data: owners } = await supabase.from("profiles").select("id, username").in("id", [...new Set(data.map((d) => d.owner_id))]);
+  const names = new Map((owners ?? []).map((o) => [o.id, o.username]));
+  const pending = data.filter((d) => d.status === "pending");
+  const live = data.filter((d) => d.status === "approved");
+  return (
+    <section className="rounded-2xl border-2 border-accent/50 bg-accent-soft p-4">
+      <h2 className="text-lg font-black">Eingereichte Spiele ({pending.length} offen)</h2>
+      <p className="mt-0.5 text-sm text-muted">
+        Vor dem Freigeben: Spiel testen, Nachweis-Link ansehen (gehört das Spiel wirklich dem Entwickler? Bilder/Musik geklaut?), kindgerecht?
+        Bei Zweifel lieber ablehnen und im Hinweis erklären, was fehlt.
+      </p>
+      {pending.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-3">
+          {pending.map((g) => (
+            <li key={g.id} className="rounded-xl border border-border bg-surface p-3">
+              <div className="flex flex-wrap gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element -- Titelbild vom Entwickler */}
+                <img src={g.cover_url} alt="" className="h-20 w-28 rounded-lg object-cover" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-black">{g.title}</p>
+                  <p className="text-xs text-subtle">
+                    von <strong>{names.get(g.owner_id) ?? "?"}</strong> · {g.category} · {new Date(g.created_at).toLocaleDateString("de-DE")}
+                  </p>
+                  {g.description && <p className="mt-1 line-clamp-3 text-sm text-muted">{g.description}</p>}
+                  <p className="mt-1 flex flex-wrap gap-3 text-xs font-bold">
+                    <a href={g.embed_url} target="_blank" rel="noopener noreferrer" className="text-accent-hover hover:underline">
+                      ▶ Spiel testen
+                    </a>
+                    {g.proof_url ? (
+                      <a href={g.proof_url} target="_blank" rel="noopener noreferrer" className="text-accent-hover hover:underline">
+                        🔎 Nachweis ansehen
+                      </a>
+                    ) : (
+                      <span className="text-subtle">kein Nachweis-Link</span>
+                    )}
+                  </p>
+                </div>
+              </div>
+              <form action={reviewCommunityGame} className="mt-2 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="id" value={g.id} />
+                <input name="note" maxLength={300} placeholder="Hinweis an den Entwickler (bei Ablehnung Pflicht-Tipp: warum?)" className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-surface-2 px-3 text-sm" />
+                <button type="submit" name="status" value="rejected" className="h-9 rounded-lg border border-border-strong px-3 text-sm font-bold text-muted hover:text-foreground">
+                  Ablehnen
+                </button>
+                <button type="submit" name="status" value="approved" className="h-9 rounded-lg bg-success px-3 text-sm font-bold text-white hover:brightness-110">
+                  Freigeben
+                </button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      )}
+      {live.length > 0 && (
+        <details className="mt-3">
+          <summary className="cursor-pointer text-sm font-bold">Online ({live.length})</summary>
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {live.map((g) => (
+              <li key={g.id} className="flex items-center gap-2 rounded-lg bg-surface p-2 text-sm">
+                <a href={withLocale(locale, `/arcade/cm-${g.slug}`)} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate font-semibold hover:underline">
+                  {g.title} <span className="text-xs text-subtle">von {names.get(g.owner_id) ?? "?"}</span>
+                </a>
+                <form action={reviewCommunityGame}>
+                  <input type="hidden" name="id" value={g.id} />
+                  <input type="hidden" name="note" value="Vom Team offline genommen." />
+                  <button type="submit" name="status" value="rejected" className="h-8 rounded-lg border border-border-strong px-2 text-xs font-bold text-muted hover:text-foreground">
+                    Offline nehmen
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </section>
   );
 }

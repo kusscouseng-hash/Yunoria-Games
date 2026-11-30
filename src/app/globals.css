@@ -299,7 +299,7 @@ html[data-sidebar-hidden] .side-rail {
 
 /* Vollbild: eingebettetes Spiel füllt den ganzen Bildschirm (ohne Seitenverhältnis-Ränder) */
 [data-fs] .arcade-frame {
-  width: 100vw !important;
+  width: 100% !important;
   height: 100dvh !important;
   max-width: none !important;
   max-height: none !important;
@@ -307,8 +307,9 @@ html[data-sidebar-hidden] .side-rail {
   border: 0;
   border-radius: 0;
 }
-[data-fs] .arcade-meta {
-  display: none;
+[data-fs] .arcade-meta,
+[data-fs] .arcade-frame ~ * {
+  display: none !important;
 }
 
 /* Rang-Farben im dunklen Modus wieder heller */
@@ -447,4 +448,38 @@ html[data-sidebar-hidden] .side-rail {
 }
 *:not(html):not(body)::-webkit-scrollbar {
   display: none;
+}
+
+/* Ersatz-Vollbild (iPhone u. a.): nur noch das Spiel – Kopfleiste, Seitenleisten, Fußzeile weg,
+   und keine Verschiebungen (transform/backdrop-filter) an Eltern-Elementen, die „fixed“ stören würden */
+html[data-game-fs] header,
+html[data-game-fs] footer,
+html[data-game-fs] .side-rail,
+html[data-game-fs] .side-panel {
+  display: none !important;
+}
+html[data-game-fs] body,
+html[data-game-fs] body *:not(.game-pseudo-fs *) {
+  transform: none !important;
+  animation: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+  contain: none !important;
+}
+html[data-game-fs] .game-pseudo-fs {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+html[data-game-fs] body::before,
+html[data-game-fs] body::after {
+  display: none;
+}
+/* Im Vollbild exakt Bildschirmhöhe – nichts darunter darf das Spielfeld verschieben */
+[data-fs] > .w-full {
+  height: 100dvh;
+  overflow: hidden;
 }

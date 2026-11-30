@@ -276,6 +276,14 @@ export type Database = {
       guilds: Table<GuildRow, never, never>;
       guild_members: Table<GuildMemberRow, never, never>;
       game_profiles: Table<GameProfileRow, never, never>;
+      community_games: Table<
+        {
+          id: string; slug: string; owner_id: string; title: string; description: string; category: string; embed_url: string; cover_url: string;
+          portrait: boolean; proof_url: string | null; status: "pending" | "approved" | "rejected"; review_note: string | null; created_at: string; reviewed_at: string | null;
+        },
+        never,
+        never
+      >;
       game_event_claims: Table<{ user_id: string; event: string; season: number; step: number; xp: number; claimed_at: string }, never, never>;
       game_best_scores: Table<GameBestScoreRow, never, never>;
       game_recent: Table<{ user_id: string; game_key: string; played_at: string }, never, never>;
@@ -348,6 +356,12 @@ export type Database = {
       top_rated_games: { Args: { p_limit?: number }; Returns: { game_key: string; up: number; down: number }[] };
       claim_daily_bonus: { Args: Record<string, never>; Returns: unknown };
       weekly_quests: { Args: Record<string, never>; Returns: unknown };
+      submit_community_game: {
+        Args: { p_title: string; p_description: string; p_category: string; p_embed_url: string; p_cover_url: string; p_portrait: boolean; p_proof_url: string | null; p_rights: boolean };
+        Returns: string;
+      };
+      withdraw_community_game: { Args: { p_id: string }; Returns: undefined };
+      review_community_game: { Args: { p_id: string; p_status: string; p_note: string }; Returns: undefined };
       send_guild_message: { Args: { p_body: string }; Returns: unknown };
       guild_chat: { Args: { p_after?: number; p_limit?: number }; Returns: { id: number; user_id: string; username: string; avatar_url: string | null; body: string; created_at: string }[] };
       delete_guild_message: { Args: { p_id: number }; Returns: undefined };
