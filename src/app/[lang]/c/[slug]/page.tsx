@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { withLocale, type Locale } from "@/i18n/config";
+import { withLocale, type Locale, languageAlternates } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { notFound } from "next/navigation";
 import { Mosaic } from "@/components/tiles/tile-grids";
@@ -21,13 +21,13 @@ function labelFor(slug: string, b: Awaited<ReturnType<typeof getDictionary>>["di
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/c/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const { dict } = await getDictionary();
+  const { locale, dict } = await getDictionary();
   const label = labelFor(slug, dict.browse);
   if (!label) return {};
   return {
     title: label,
     description: dict.meta.categoryDesc.replace("{cat}", label),
-    alternates: { canonical: `/en/c/${slug}` },
+    alternates: { canonical: `/${locale}/c/${slug}`, languages: languageAlternates(`/c/${slug}`) },
   };
 }
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/community/avatar";
 import { GuildEmblem, GuildTag, GUILD_COLOR_LIST } from "@/components/guilds/guild-tag";
-import { withLocale, type Locale } from "@/i18n/config";
+import { withLocale, type Locale, intlLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -64,8 +64,8 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
   const isOfficer = me?.role === "officer";
   const totalXp = roster.reduce((s, m) => s + Number(m.game_xp), 0);
   const full = roster.length >= GUILD_MEMBER_LIMIT;
-  const nf = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US");
-  const df = new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-US", { dateStyle: "long" });
+  const nf = new Intl.NumberFormat(intlLocale(locale));
+  const df = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long" });
   const error = typeof sp.error === "string" && (ERRORS as string[]).includes(sp.error) ? (sp.error as GuildError) : null;
   const hidden = (
     <>
@@ -228,7 +228,7 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
               </span>
             </label>
             <p className="text-xs text-subtle">
-              {canRename ? t.renameHint : t.renameNext.replace("{date}", renameAt!.toLocaleDateString(locale === "de" ? "de-DE" : "en-US", { day: "numeric", month: "long" }))}
+              {canRename ? t.renameHint : t.renameNext.replace("{date}", renameAt!.toLocaleDateString(intlLocale(locale), { day: "numeric", month: "long" }))}
             </p>
           </form>
           <div className="mt-6 border-t border-border pt-5">

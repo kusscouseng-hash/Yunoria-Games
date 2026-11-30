@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { siteConfig } from "@/config/site";
-import { locales } from "@/i18n/config";
+import { locales, languageAlternates } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${siteConfig.name} – ${dict.meta.tagline}`, template: `%s · ${siteConfig.name}` },
     description: dict.meta.description,
     applicationName: siteConfig.name,
-    alternates: { canonical: `/${locale}` },
+    alternates: { canonical: `/${locale}`, languages: languageAlternates("/") },
     openGraph: { locale, siteName: siteConfig.name, type: "website", images: [{ url: "/icon.png", width: 512, height: 512 }] },
     twitter: { card: "summary" },
     appleWebApp: { capable: true, title: siteConfig.name, statusBarStyle: "black-translucent" },

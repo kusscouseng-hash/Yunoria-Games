@@ -47,11 +47,30 @@ for (const vp of [{ name: "mobile", width: 390, height: 844, isMobile: true, has
     check(!!zoom, `${vp.name} zoom buttons present`);
   }
   {
-    // Deutsche Version entfernt → Weiterleitung auf Englisch
-    const r = await p.goto(`${BASE}/de/c/puzzle`, { waitUntil: "load" });
-    check(new URL(p.url()).pathname === "/en/c/puzzle" && r.status() === 200, `${vp.name} /de redirects to /en (${p.url()})`);
-    const sw = await p.$$eval("a", (a) => a.filter((x) => x.textContent.trim() === "DE").length);
-    check(sw === 0, `${vp.name} no language switch`);
+    // 5 Sprachen: Startseite jeder Sprache lädt mit übersetzten Texten
+    for (const l of ["es", "pt", "fr", "de"]) {
+      const r = await p.goto(`${BASE}/${l}`, { waitUntil: "load" });
+      const html = await p.$eval("html", (h) => h.getAttribute("lang"));
+      const english = await p.$$eval("h2", (hs) => hs.some((h) => h.textContent.includes("Popular right now")));
+      check(r.status() === 200 && html === l && !english, `${vp.name} /${l} translated (lang=${html})`);
+    }
+    // Ohne Sprache in der Adresse: Browser-Sprache entscheidet
+    const q = await b.newPage();
+    await q.setExtraHTTPHeaders({ "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.5" });
+    await q.goto(`${BASE}/`, { waitUntil: "load" });
+    check(new URL(q.url()).pathname === "/fr", `${vp.name} browser language fr → /fr (${new URL(q.url()).pathname})`);
+    await q.close();
+    // Umschalter oben (ab Tablet-Breite) wechselt die Sprache auf derselben Seite
+    if (vp.name === "desktop") {
+      await p.goto(`${BASE}/en/c/puzzle`, { waitUntil: "load" });
+      await p.select('header select[aria-label="Language"]', "es");
+      await p.waitForFunction(() => location.pathname === "/es/c/puzzle", { timeout: 10000 }).catch(() => {});
+      check(new URL(p.url()).pathname === "/es/c/puzzle", `${vp.name} language switch → /es/c/puzzle (${new URL(p.url()).pathname})`);
+      // gewählte Sprache wird gemerkt
+      await p.goto(`${BASE}/`, { waitUntil: "load" });
+      check(new URL(p.url()).pathname === "/es", `${vp.name} chosen language remembered (${new URL(p.url()).pathname})`);
+      await p.deleteCookie({ name: "NEXT_LOCALE", url: BASE });
+    }
   }
   for (const path of ["/en/leaderboard", "/en/leaderboard/guilds", "/en/guilds"]) {
     const r = await p.goto(`${BASE}${path}`, { waitUntil: "load" });

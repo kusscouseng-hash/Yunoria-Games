@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { withLocale, type Locale } from "@/i18n/config";
+import { withLocale, type Locale, intlLocale, tr } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { signOut } from "@/lib/auth/actions";
@@ -260,7 +260,7 @@ async function MyBests({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const stats = (data ?? {}) as { best?: Record<string, number>; games_played?: number; today_xp?: number; daily_cap?: number };
   const best = stats.best ?? {};
   const t = dict.games;
-  const nf = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US");
+  const nf = new Intl.NumberFormat(intlLocale(locale));
   return (
     <Card className="p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -273,7 +273,7 @@ async function MyBests({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         {VISIBLE_GAMES.map((g) => (
           <li key={g.slug}>
             <Link href={withLocale(locale, `/play/${g.slug}`)} className="flex items-center justify-between rounded-lg border border-border bg-surface-2 px-3 py-2.5 text-sm hover:border-accent/60">
-              <span className="font-semibold">{g.title[locale]}</span>
+              <span className="font-semibold">{tr(g.title, locale)}</span>
               <span className="font-bold tabular-nums" style={{ color: g.accent }}>{best[g.slug] != null ? nf.format(best[g.slug]) : "–"}</span>
             </Link>
           </li>

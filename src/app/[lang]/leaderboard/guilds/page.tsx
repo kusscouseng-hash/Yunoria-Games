@@ -4,7 +4,7 @@ import { GuildEmblem, GuildTag } from "@/components/guilds/guild-tag";
 import { Podium, RankRow } from "@/components/leaderboard/podium";
 import { LeaderboardTabs } from "@/components/leaderboard/tabs";
 import { EmptyState } from "@/components/ui/empty-state";
-import { withLocale, type Locale } from "@/i18n/config";
+import { withLocale, type Locale, intlLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -47,7 +47,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
   const [user, board] = await Promise.all([getCurrentUser(), getCachedGuildBoard(period)]);
   warmBoards(period, "guilds");
   const mine = user ? (await guildTagsFor([user.id])).get(user.id) ?? null : null;
-  const nf = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US");
+  const nf = new Intl.NumberFormat(intlLocale(locale));
   const href = (p: Period) => `${withLocale(locale, "/leaderboard/guilds")}?period=${p}`;
   const rows = board ?? [];
   const top = rows.slice(0, Math.min(3, rows.length));

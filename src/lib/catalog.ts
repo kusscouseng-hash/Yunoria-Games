@@ -1,5 +1,5 @@
 import "server-only";
-import { withLocale, type Locale } from "@/i18n/config";
+import { withLocale, type Locale, tr } from "@/i18n/config";
 import { activeSources, getPicks, hiddenIds, providerCatalog } from "@/lib/arcade/sources";
 import type { ArcadeGame } from "@/lib/arcade/types";
 import { OWN_GAMES_ENABLED, VISIBLE_GAMES, type GameInfo, type GameSlug } from "@/lib/games/registry";
@@ -93,12 +93,12 @@ export function ownTiles(locale: Locale): Tile[] {
     kind: "own" as const,
     key: `own:${g.slug}`,
     href: withLocale(locale, `/play/${g.slug}`),
-    title: g.title[locale],
+    title: tr(g.title, locale),
     category: OWN_TO_SITE[g.category],
     slug: g.slug,
     color: g.color,
     accent: g.accent,
-    tagline: g.tagline[locale],
+    tagline: tr(g.tagline, locale),
   }));
 }
 

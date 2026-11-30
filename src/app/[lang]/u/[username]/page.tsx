@@ -8,7 +8,7 @@ import { UserBadge } from "@/components/community/user-badge";
 import { GuildCard } from "@/components/guilds/guild-card";
 import { Card } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { withLocale, type Locale } from "@/i18n/config";
+import { withLocale, type Locale, intlLocale, tr } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { cn } from "@/lib/cn";
@@ -58,8 +58,8 @@ async function Profile({ locale, dict, params }: { locale: Locale; dict: Diction
   const best = new Map((bests ?? []).map((b) => [b.game, b.score]));
   const t = dict.profile;
   const g = dict.games;
-  const nf = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US");
-  const since = new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", { month: "long", year: "numeric" }).format(new Date(p.created_at));
+  const nf = new Intl.NumberFormat(intlLocale(locale));
+  const since = new Intl.DateTimeFormat(intlLocale(locale), { month: "long", year: "numeric" }).format(new Date(p.created_at));
 
   return (
     <div className="space-y-6">
@@ -99,7 +99,7 @@ async function Profile({ locale, dict, params }: { locale: Locale; dict: Diction
           {VISIBLE_GAMES.map((gm) => (
             <li key={gm.slug}>
               <Link href={withLocale(locale, `/play/${gm.slug}`)} className="flex items-center justify-between rounded-lg border border-border bg-surface-2 px-3 py-2.5 text-sm hover:border-accent/60">
-                <span className="font-semibold">{gm.title[locale]}</span>
+                <span className="font-semibold">{tr(gm.title, locale)}</span>
                 <span className="font-bold tabular-nums" style={{ color: gm.accent }}>{best.has(gm.slug) ? nf.format(best.get(gm.slug)!) : "–"}</span>
               </Link>
             </li>

@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONTACT_EMAIL, TERMS, TERMS_VERSION } from "@/content/terms";
-import { withLocale } from "@/i18n/config";
+import { withLocale, intlLocale, tr } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getDictionary();
-  return { title: TERMS[locale].title };
+  return { title: tr(TERMS, locale).title };
 }
 
 export default async function TermsPage() {
   const { locale, dict } = await getDictionary();
-  const t = TERMS[locale];
+  const t = tr(TERMS, locale);
   const contact = CONTACT_EMAIL ?? (locale === "de" ? "der Adresse, die wir hier in Kürze veröffentlichen" : "the address we will publish here shortly");
   const withContact = (text: string) => text.replaceAll("{contact}", contact);
-  const date = new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-GB", { dateStyle: "long" }).format(new Date(`${TERMS_VERSION}T12:00:00Z`));
+  const date = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "long" }).format(new Date(`${TERMS_VERSION}T12:00:00Z`));
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold tracking-tight">{t.title}</h1>

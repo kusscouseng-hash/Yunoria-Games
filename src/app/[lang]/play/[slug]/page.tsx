@@ -6,7 +6,7 @@ import { Avatar } from "@/components/community/avatar";
 import { GameShell } from "@/components/games/game-shell";
 import { GamePageLayout, recommend } from "@/components/tiles/game-page-layout";
 import { TileRow } from "@/components/tiles/tile-grids";
-import { withLocale, type Locale } from "@/i18n/config";
+import { withLocale, type Locale, intlLocale, tr } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/play/[slug
   const { locale } = await getDictionary();
   const game = getGame(slug);
   if (!game) return {};
-  return { title: game.title[locale], description: game.tagline[locale] };
+  return { title: tr(game.title, locale), description: tr(game.tagline, locale) };
 }
 
 export default async function PlayPage({ params, searchParams }: PageProps<"/[lang]/play/[slug]">) {
@@ -57,8 +57,8 @@ export default async function PlayPage({ params, searchParams }: PageProps<"/[la
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-2xl border border-border bg-surface p-5">
           <h2 className="text-sm font-bold uppercase tracking-wider text-subtle">{t.howToPlay}</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{game.tagline[locale]}</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted">{game.howTo[locale]}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{tr(game.tagline, locale)}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{tr(game.howTo, locale)}</p>
         </section>
         <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl bg-surface" />}>
           <TopScores game={game} locale={locale} dict={dict} searchParams={searchParams} />
@@ -93,7 +93,7 @@ async function Shell({ game, locale, dict }: { game: GameInfo; locale: Locale; d
       slug={game.slug}
       color={game.color}
       accent={game.accent}
-      howTo={game.howTo[locale]}
+      howTo={tr(game.howTo, locale)}
       best={best}
       signedIn={Boolean(user)}
       loginHref={`${withLocale(locale, "/login")}?next=${encodeURIComponent(here)}`}
@@ -134,7 +134,7 @@ async function TopScores({
   const period = sp.top === "all" ? "all" : "weekly";
   const { data } = await createPublicClient().rpc("game_top_scores", { p_game: game.slug, p_period: period, p_limit: 10 });
   const rows = data ?? [];
-  const nf = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US");
+  const nf = new Intl.NumberFormat(intlLocale(locale));
   const here = withLocale(locale, `/play/${game.slug}`);
   return (
     <div className="rounded-2xl border border-border bg-surface p-5">

@@ -11,8 +11,13 @@ type Props = { locale: Locale; loginLabel: string; accountLabel: string };
 /** Anmelde-Button (Platzhalter während die Sitzung geprüft wird). */
 export function LoginButton({ locale, loginLabel }: Pick<Props, "locale" | "loginLabel">) {
   return (
-    <ButtonLink href={withLocale(locale, "/login")} size="sm" className="h-11! rounded-full! px-5!">
-      {loginLabel}
+    <ButtonLink href={withLocale(locale, "/login")} size="sm" aria-label={loginLabel} className="h-11! w-11! rounded-full! px-0! sm:w-auto! sm:px-5!">
+      {/* Schmale Handys: nur ein Personen-Symbol, damit die Suche Platz hat (lange Texte z. B. auf Französisch) */}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true" className="sm:hidden">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+      </svg>
+      <span className="hidden sm:inline">{loginLabel}</span>
     </ButtonLink>
   );
 }

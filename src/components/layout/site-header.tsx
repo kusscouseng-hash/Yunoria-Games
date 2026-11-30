@@ -9,6 +9,7 @@ import { sidebarGroups } from "./sidebar";
 import { LoginButton, UserNav } from "./user-nav";
 import { Icon } from "@/components/ui/icon";
 import { ThemeToggle } from "./theme-toggle";
+import { LanguageSelect, LanguageSwitcher } from "./language-switcher";
 import { AutoHideHeader } from "./auto-hide-header";
 
 /** Obere Leiste: Menü + Logo links, große Suche in der Mitte, Konto rechts. */
@@ -21,7 +22,8 @@ export async function SiteHeader() {
         <MobileMenu
           groups={sidebarGroups(locale, dict)}
           homeHref={withLocale(locale, "/")}
-          labels={{ open: dict.a11y.openMenu, close: dict.a11y.closeMenu, nav: dict.a11y.mobileNav }}
+          locale={locale}
+          labels={{ open: dict.a11y.openMenu, close: dict.a11y.closeMenu, nav: dict.a11y.mobileNav, language: dict.a11y.language }}
         />
         <Link href={withLocale(locale, "/")} aria-label={`${siteConfig.name} – ${dict.a11y.homeLink}`} className="shrink-0">
           <Logo compact />
@@ -57,6 +59,11 @@ export async function SiteHeader() {
             <Icon name="random" size={22} />
             <span className="hidden lg:inline">{dict.engage.random}</span>
           </a>
+          <div className="hidden md:block">
+            <Suspense fallback={<LanguageSelect current={locale} label={dict.a11y.language} />}>
+              <LanguageSwitcher current={locale} label={dict.a11y.language} />
+            </Suspense>
+          </div>
           <ThemeToggle toDark={dict.nav.darkMode} toLight={dict.nav.lightMode} />
           <Suspense fallback={<LoginButton locale={locale} loginLabel={dict.nav.login} />}>
             <UserNav locale={locale} loginLabel={dict.nav.login} accountLabel={dict.auth.userMenu} />

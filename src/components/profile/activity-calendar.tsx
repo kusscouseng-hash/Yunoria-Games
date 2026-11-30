@@ -3,6 +3,7 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { intlLocale } from "@/i18n/config";
 
 /**
  * Eigener Aktivitäts-Kalender (nur für einen selbst): jeder Kasten = ein Tag,
@@ -61,9 +62,9 @@ export async function ActivityCalendar({ t, locale, months, baseHref }: { t: Dic
     c.chapters >= 10 ? 4 : c.chapters >= 5 ? 3 : c.chapters >= 2 ? 2 : c.chapters >= 1 ? 1 : c.visits > 0 ? 0.5 : 0;
   const shade = (l: number) =>
     l === 4 ? "bg-accent" : l === 3 ? "bg-accent/75" : l === 2 ? "bg-accent/50" : l === 1 ? "bg-accent/30" : l === 0.5 ? "bg-surface-3 ring-1 ring-inset ring-accent/30" : "bg-surface-2";
-  const monthFmt = new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-US", { month: "short" });
-  const dayFmt = new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-US", { dateStyle: "medium" });
-  const nf = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US");
+  const monthFmt = new Intl.DateTimeFormat(intlLocale(locale), { month: "short" });
+  const dayFmt = new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium" });
+  const nf = new Intl.NumberFormat(intlLocale(locale));
 
   const stats = [
     { icon: "books", value: nf.format(chapters), label: t.chapters },

@@ -9,7 +9,7 @@ import type { RatingSummary } from "@/lib/arcade/actions";
 import { createClient } from "@/lib/supabase/server";
 import { GamePageLayout, recommend } from "@/components/tiles/game-page-layout";
 import { TileRow } from "@/components/tiles/tile-grids";
-import { withLocale, type Locale } from "@/i18n/config";
+import { withLocale, type Locale, languageAlternates } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/arcade/[ga
   return {
     title: t.title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages: languageAlternates(`/arcade/${t.game.id}`) },
     openGraph: { type: "website", url: path, title: t.title, description, images: [{ url: t.cover, alt: t.title }] },
     twitter: { card: "summary_large_image", title: t.title, description, images: [t.cover] },
   };

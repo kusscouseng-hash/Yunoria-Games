@@ -2,6 +2,8 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import type { Locale } from "@/i18n/config";
+import { LanguageSelect, LanguageSwitcher } from "./language-switcher";
 import { SidebarList, SidebarNav, type SidebarGroup } from "./sidebar-nav";
 
 const HIDE_KEY = "yg-sidebar-hidden";
@@ -9,11 +11,12 @@ const HIDE_KEY = "yg-sidebar-hidden";
 type Props = {
   groups: SidebarGroup[];
   homeHref: string;
-  labels: { open: string; close: string; nav: string };
+  locale: Locale;
+  labels: { open: string; close: string; nav: string; language: string };
 };
 
 /** Menü-Knopf links oben: schiebt auf Handys/Tablets die Seitenleiste herein. */
-export function MobileMenu({ groups, homeHref, labels }: Props) {
+export function MobileMenu({ groups, homeHref, locale, labels }: Props) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -116,6 +119,11 @@ export function MobileMenu({ groups, homeHref, labels }: Props) {
                   />
                 </Suspense>
               </nav>
+              <div className="mt-4 border-t border-border px-1 pt-4">
+                <Suspense fallback={<LanguageSelect current={locale} label={labels.language} wide />}>
+                  <LanguageSwitcher current={locale} label={labels.language} wide />
+                </Suspense>
+              </div>
               </div>
           </>,
           document.body,

@@ -5,7 +5,7 @@ import { GuildOfWeek } from "@/components/engage/guild-of-week";
 import { GuildEmblem, GuildTag } from "@/components/guilds/guild-tag";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { withLocale, type Locale } from "@/i18n/config";
+import { withLocale, type Locale, intlLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -58,7 +58,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
   const mine = user ? (await guildTagsFor([user.id])).get(user.id) ?? null : null;
   const myLevel = user ? levelFromXp(Math.max(user.currentXp, user.gameXp)).level : 0;
   const canCreate = !!user && (myLevel >= GUILD_MIN_LEVEL || user.role === "admin" || user.isOwner);
-  const nf = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US");
+  const nf = new Intl.NumberFormat(intlLocale(locale));
   const rows = board ?? [];
   const guildHref = (tag: string) => withLocale(locale, `/guilds/${tag}`);
 

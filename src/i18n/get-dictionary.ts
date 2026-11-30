@@ -5,6 +5,9 @@ import type { Dictionary } from "./dictionaries/en";
 
 const dictionaries: Record<Locale, () => Promise<Dictionary>> = {
   en: () => import("./dictionaries/en").then((m) => m.en),
+  es: () => import("./dictionaries/es").then((m) => m.es),
+  pt: () => import("./dictionaries/pt").then((m) => m.pt),
+  fr: () => import("./dictionaries/fr").then((m) => m.fr),
   de: () => import("./dictionaries/de").then((m) => m.de),
 };
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/community/avatar";
 import { UserBadge } from "@/components/community/user-badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { withLocale, type Locale } from "@/i18n/config";
+import { withLocale, type Locale, intlLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -57,7 +57,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
   const owners = new Set(board.owners);
   const guilds = new Map(Object.entries(board.guilds));
   const href = (p: Period) => `${withLocale(locale, "/leaderboard")}?period=${p}`;
-  const nf = new Intl.NumberFormat(locale === "de" ? "de-DE" : "en-US");
+  const nf = new Intl.NumberFormat(intlLocale(locale));
   const reset = period === "weekly" ? t.resetWeekly : period === "monthly" ? t.resetMonthly : t.resetAll;
   const meInList = user && rows.some((r) => r.user_id === user.id);
 
