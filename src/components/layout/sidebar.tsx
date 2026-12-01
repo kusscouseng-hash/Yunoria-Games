@@ -20,6 +20,7 @@ export function sidebarGroups(locale: Locale, dict: Dictionary): SidebarGroup[] 
       items: [
         { href: withLocale(locale, "/leaderboard"), label: dict.nav.leaderboard, icon: "trophy", tint: "#fbbf24" },
         { href: withLocale(locale, "/guilds"), label: dict.nav.guilds, icon: "shield", tint: "#60a5fa" },
+        { href: withLocale(locale, "/friends"), label: dict.friends.nav, icon: "friends", tint: "#38bdf8" },
       ],
     },
     {

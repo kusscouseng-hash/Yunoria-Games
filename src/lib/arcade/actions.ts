@@ -109,3 +109,11 @@ export async function claimGuildGoal(): Promise<"ok" | "too_little" | "error"> {
   if (error) return error.message.includes("too_little") ? "too_little" : "error";
   return (data as { claimed: boolean } | null)?.claimed === false ? "error" : "ok";
 }
+
+/** Siegbelohnung des Gilden-Duells der letzten Woche abholen */
+export async function claimGuildDuel(): Promise<"ok" | "too_little" | "error"> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("claim_guild_duel");
+  if (error) return error.message.includes("too_little") ? "too_little" : "error";
+  return (data as { claimed: boolean } | null)?.claimed === false ? "error" : "ok";
+}

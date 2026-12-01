@@ -19,8 +19,16 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  return refreshSession(request);
+  const response = await refreshSession(request);
+  // Einladungslink ?ref=Benutzername → 30 Tage merken (wird nach der Registrierung zugeordnet)
+  const ref = request.nextUrl.searchParams.get("ref");
+  if (ref && /^[A-Za-z0-9_]{3,20}$/.test(ref) && !request.cookies.get(REF_COOKIE)) {
+    response.cookies.set(REF_COOKIE, ref, { maxAge: 60 * 60 * 24 * 30, httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
+  }
+  return response;
 }
+
+const REF_COOKIE = "yg_ref";
 
 async function refreshSession(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

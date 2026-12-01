@@ -356,6 +356,14 @@ export type Database = {
       top_rated_games: { Args: { p_limit?: number }; Returns: { game_key: string; up: number; down: number }[] };
       claim_daily_bonus: { Args: Record<string, never>; Returns: unknown };
       weekly_quests: { Args: Record<string, never>; Returns: unknown };
+      send_friend_request: { Args: { p_username: string }; Returns: string };
+      respond_friend_request: { Args: { p_id: number; p_accept: boolean }; Returns: undefined };
+      remove_friend: { Args: { p_user: string }; Returns: undefined };
+      friend_status: { Args: { p_user: string }; Returns: string };
+      my_friends: {
+        Args: Record<string, never>;
+        Returns: { kind: string; request_id: number | null; user_id: string; username: string; avatar_url: string | null; xp: number; frame: string; week_xp: number; last_game: string | null; last_played: string | null }[];
+      };
       admin_stats: { Args: Record<string, never>; Returns: unknown };
       ensure_game_of_day: { Args: { p_key: string }; Returns: string | null };
       submit_community_game: {
@@ -372,6 +380,12 @@ export type Database = {
       dismiss_chat_reports: { Args: { p_id: number }; Returns: undefined };
       guild_goal: { Args: { p_guild: string }; Returns: unknown };
       claim_guild_goal: { Args: Record<string, never>; Returns: unknown };
+      record_referral: { Args: { p_inviter: string }; Returns: string };
+      my_referrals: { Args: Record<string, never>; Returns: { username: string; avatar_url: string | null; xp: number; joined: string; rewarded: boolean; ready: boolean }[] };
+      claim_referral_rewards: { Args: Record<string, never>; Returns: unknown };
+      guild_duel: { Args: { p_guild: string }; Returns: unknown };
+      claim_guild_duel: { Args: Record<string, never>; Returns: unknown };
+      ensure_guild_duels: { Args: Record<string, never>; Returns: undefined };
       current_event: { Args: Record<string, never>; Returns: { event: string; season: number; starts_at: string; ends_at: string; days_left: number }[] };
       event_progress: { Args: Record<string, never>; Returns: unknown };
       claim_event_step: { Args: { p_step: number }; Returns: unknown };

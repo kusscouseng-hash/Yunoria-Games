@@ -19,6 +19,8 @@ import { levelFromXp } from "@/lib/levels";
 import { rankTier } from "@/lib/ranks";
 import { createClient } from "@/lib/supabase/server";
 import { FramedAvatar, GameTitle } from "@/components/engage/framed-avatar";
+import { FriendButton } from "@/components/friends/friend-button";
+import { getCurrentUser } from "@/lib/auth/session";
 
 type Params = PageProps<"/[lang]/u/[username]">["params"];
 
@@ -85,6 +87,9 @@ async function Profile({ locale, dict, params }: { locale: Locale; dict: Diction
               {t.memberSince.replace("{date}", since)} · {g.gamesPlayed.replace("{n}", nf.format(game?.games_played ?? 0))}
             </p>
             <ProgressBar className="mt-3 max-w-sm" value={lvl.xpIntoLevel} max={lvl.xpForNext} label={dict.auth.account.level} />
+            <Suspense fallback={null}>
+              <ProfileFriend userId={p.id} username={p.username} dict={dict} />
+            </Suspense>
           </div>
         </div>
         <div className="mt-5 border-t border-border pt-4">
@@ -114,6 +119,20 @@ async function Profile({ locale, dict, params }: { locale: Locale; dict: Diction
         </ul>
       </Card>
       )}
+    </div>
+  );
+}
+
+/** „Als Freund hinzufügen“ – nur für angemeldete Besucher auf fremden Profilen */
+async function ProfileFriend({ userId, username, dict }: { userId: string; username: string; dict: Dictionary }) {
+  const me = await getCurrentUser();
+  if (!me || me.id === userId) return null;
+  const { data, error } = await (await createClient()).rpc("friend_status", { p_user: userId });
+  if (error) return null;
+  const status = (["none", "pending_out", "pending_in", "friends"] as const).find((x) => x === data) ?? "none";
+  return (
+    <div className="mt-3">
+      <FriendButton username={username} status={status} labels={dict.friends} />
     </div>
   );
 }

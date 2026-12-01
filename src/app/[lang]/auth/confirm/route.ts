@@ -3,6 +3,7 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { defaultLocale, hasLocale, withLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/auth/validation";
+import { applyReferral } from "@/lib/referrals/apply";
 
 /**
  * Ziel der Links aus Bestätigungs- und Passwort-E-Mails.
@@ -28,12 +29,16 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/[lang]/auth/
 
   if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (!error) await applyReferral(supabase);
     return go(error ? `${login}?error=linkInvalid` : next);
   }
 
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return go(next);
+    if (!error) {
+      await applyReferral(supabase);
+      return go(next);
+    }
 
     // Link wurde in einem anderen Browser/Gerät geöffnet als dem, in dem man sich registriert hat.
     // Supabase hat die E-Mail zu diesem Zeitpunkt bereits bestätigt – nur die automatische

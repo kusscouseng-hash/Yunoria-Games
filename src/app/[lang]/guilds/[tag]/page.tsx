@@ -17,6 +17,7 @@ import { gameRankForLevel } from "@/lib/game-ranks";
 import { rankTier } from "@/lib/ranks";
 import type { GuildError } from "@/lib/guilds/actions";
 import { Icon } from "@/components/ui/icon";
+import { GuildDuel } from "@/components/guilds/guild-duel";
 import { GuildGoal } from "@/components/guilds/guild-goal";
 import { GuildChatSection } from "@/components/guilds/guild-chat-section";
 
@@ -147,6 +148,11 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
       {/* Wochenziel */}
       <Suspense fallback={null}>
         <GuildGoal guildId={guild.id} isMember={Boolean(me)} dict={dict} />
+      </Suspense>
+
+      {/* Gilden-Duell der Woche */}
+      <Suspense fallback={null}>
+        <GuildDuel guildId={guild.id} guildTag={guild.tag} isMember={Boolean(me)} locale={locale} dict={dict} />
       </Suspense>
 
       {/* Chat – nur für Mitglieder */}

@@ -30,6 +30,7 @@ import { AvatarForm } from "@/components/profile/avatar-form";
 import { UsernameForm } from "@/components/profile/username-form";
 import { BioForm } from "@/components/profile/bio-form";
 import { UserBadge } from "@/components/community/user-badge";
+import { InviteCard } from "@/components/invite/invite-card";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDictionary();
@@ -206,6 +207,11 @@ async function AccountDetails({
       {/* Abzeichen */}
       <Suspense fallback={null}>
         <BadgesCard userId={user.id} dict={dict} />
+      </Suspense>
+
+      {/* Freunde einladen */}
+      <Suspense fallback={null}>
+        <InviteCard username={user.username} locale={locale} dict={dict} />
       </Suspense>
 
       {/* Gilde */}

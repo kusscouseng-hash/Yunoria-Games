@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { defaultLocale, hasLocale, withLocale, type Locale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
+import { applyReferral } from "@/lib/referrals/apply";
 import {
   isValidEmail,
   isReservedUsername,
@@ -52,6 +53,7 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: mapAuthError(error.code), values: { email } };
+  await applyReferral(supabase);
 
   redirect(next);
 }
@@ -92,7 +94,10 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   if (error) return { error: mapAuthError(error.code), values };
 
   // Ist in Supabase „E-Mail bestätigen“ ausgeschaltet, gibt es sofort eine Sitzung → direkt angemeldet weiter
-  if (data.session) redirect(withLocale(locale, "/"));
+  if (data.session) {
+    await applyReferral(supabase);
+    redirect(withLocale(locale, "/"));
+  }
 
   // Aus Datenschutzgründen verrät Supabase nicht, ob die E-Mail schon registriert ist.
   // Wir zeigen deshalb immer denselben Hinweis: "Bitte E-Mail bestätigen".
