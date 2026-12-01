@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { createPublicClient } from "@/lib/supabase/public";
 import { levelFromXp } from "@/lib/levels";
 import { gameRankForLevel, isGameRankSystem } from "@/lib/game-ranks";
-import { parseAvatar, BANNERS, SHARE_LEVELS } from "@/lib/shop";
+import { AVATAR_BUILDER, parseAvatar, BANNERS, SHARE_LEVELS } from "@/lib/shop";
 import { GameAvatar } from "@/components/shop/game-avatar";
 
 
@@ -33,7 +33,7 @@ export async function GET(request: Request, ctx: { params: Promise<{ username: s
   const rank = gameRankForLevel(system, lvl).current.name;
   const asked = Number(new URL(request.url).searchParams.get("level"));
   const milestone = (SHARE_LEVELS as readonly number[]).includes(asked) && asked <= lvl ? asked : null;
-  const avatar = parseAvatar(g?.avatar);
+  const avatar = AVATAR_BUILDER ? parseAvatar(g?.avatar) : null;
   const photo = p.avatar_url && p.avatar_url.startsWith(AVATAR_PREFIX) ? p.avatar_url : null;
 
   return new ImageResponse(

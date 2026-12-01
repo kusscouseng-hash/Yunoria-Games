@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import { parseAvatar } from "@/lib/shop";
+import { AVATAR_BUILDER, parseAvatar } from "@/lib/shop";
 import { GameAvatar } from "@/components/shop/game-avatar";
 
 const AVATAR_PREFIX = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/avatars/`;
@@ -9,7 +9,7 @@ const AVATAR_PREFIX = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object
  * game = gebauter Avatar von Yunoria Games (hat Vorrang vor dem Foto, nur auf dieser Seite).
  */
 export function Avatar({ url, name, size = 36, className, game }: { url: string | null | undefined; name: string; size?: number; className?: string; game?: unknown }) {
-  const built = game ? parseAvatar(game) : null;
+  const built = AVATAR_BUILDER && game ? parseAvatar(game) : null;
   const safe = url && url.startsWith(AVATAR_PREFIX) ? url : null;
   return (
     <span

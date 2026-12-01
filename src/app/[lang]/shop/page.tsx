@@ -7,12 +7,12 @@ import { withLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getCurrentUser } from "@/lib/auth/session";
-import { parseAvatar, type ShopState } from "@/lib/shop";
+import { AVATAR_BUILDER, parseAvatar, type ShopState } from "@/lib/shop";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDictionary();
-  return { title: dict.shop.title, robots: { index: false } };
+  return { title: AVATAR_BUILDER ? dict.shop.title : dict.shop.nav, robots: { index: false } };
 }
 
 export default async function ShopPage() {
@@ -23,9 +23,9 @@ export default async function ShopPage() {
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-400/20">
           <Icon name="gem" size={32} />
         </span>
-        {dict.shop.title}
+        {AVATAR_BUILDER ? dict.shop.title : dict.shop.nav}
       </h1>
-      <p className="mt-2 text-muted">{dict.shop.intro}</p>
+      <p className="mt-2 text-muted">{AVATAR_BUILDER ? dict.shop.intro : dict.shop.introSimple}</p>
       <Suspense fallback={<div className="mt-5 h-96 animate-pulse rounded-2xl bg-surface" />}>
         <Body locale={locale} dict={dict} />
       </Suspense>
@@ -48,5 +48,5 @@ async function Body({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   if (error || !data) return <p className="mt-5 rounded-2xl border border-border bg-surface p-5 text-sm text-muted">{dict.shop.errors.generic}</p>;
   const raw = data as ShopState;
   const initial: ShopState = { ...raw, owned: raw.owned ?? [], items: raw.items ?? [], avatar: parseAvatar(raw.avatar) };
-  return <ShopEditor initial={initial} labels={dict.shop} />;
+  return <ShopEditor initial={initial} photoUrl={user.avatarUrl} username={user.username} labels={dict.shop} />;
 }

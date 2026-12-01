@@ -240,6 +240,7 @@ export const es: Dictionary = {
     nav: "Tienda",
     title: "Tienda y avatar",
     intro: "Crea tu propio avatar y gasta monedas en peinados, gorros, gafas y fondos de perfil.",
+    introSimple: "Gasta tus monedas en fondos de perfil y escudos de racha.",
     coins: "{n} monedas",
     howEarn: "Las monedas son gratis: solo se ganan jugando, 1 moneda por XP.",
     noRealMoney: "Sin dinero real ni cajas sorpresa: siempre ves exactamente lo que obtienes.",

@@ -240,6 +240,7 @@ export const fr: Dictionary = {
     nav: "Boutique",
     title: "Boutique & avatar",
     intro: "Crée ton avatar et dépense tes pièces en coiffures, chapeaux, lunettes et fonds de profil.",
+    introSimple: "Dépense tes pièces en fonds de profil et boucliers de série.",
     coins: "{n} pièces",
     howEarn: "Les pièces sont gratuites : tu les gagnes seulement en jouant, 1 pièce par XP.",
     noRealMoney: "Pas d'argent réel, pas de boîtes surprises – tu vois toujours exactement ce que tu obtiens.",

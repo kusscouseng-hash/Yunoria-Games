@@ -3,6 +3,16 @@
  * Coins sind kostenlos und nur durch Spielen zu verdienen.
  */
 
+/**
+ * Avatar-Baukasten an/aus. Vorerst AUS (die Figuren wirkten zu sehr nach KI).
+ * Alles bleibt im Hintergrund erhalten: Datenbank, gekaufte Teile, gespeicherte Avatare,
+ * Zeichnungen. Auf true stellen → Baukasten, Avatar-Teile im Shop und gebaute Avatare sind wieder da.
+ */
+export const AVATAR_BUILDER = false;
+
+/** Arten, die zum Avatar gehören (bei ausgeschaltetem Baukasten im Shop versteckt) */
+export const AVATAR_ITEM_KINDS = ["hair", "eyes", "hat", "glasses", "extra"] as const;
+
 export const ITEM_KINDS = ["hair", "eyes", "hat", "glasses", "extra", "banner", "freeze"] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { claimPass } from "@/lib/shop-actions";
-import { DEFAULT_AVATAR, bannerStyle } from "@/lib/shop";
+import { AVATAR_BUILDER, DEFAULT_AVATAR, bannerStyle } from "@/lib/shop";
 import { cn } from "@/lib/cn";
 import { GameAvatar } from "./game-avatar";
 
@@ -72,7 +72,9 @@ export function PassBoard({ initial, labels, itemNames }: { initial: PassState; 
       </section>
 
       <ol className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-5 lg:grid-cols-6">
-        {s.rewards.map((r) => {
+        {s.rewards.map((r0) => {
+          // Baukasten aus: Krone/Pixel-Brille werden weiter vergeben (für später), aber nur die Coins angezeigt
+          const r = !AVATAR_BUILDER && r0.item && r0.item !== "cosmos" ? { tier: r0.tier, coins: r0.coins } : r0;
           const done = s.claimed.includes(r.tier);
           const ready = !done && r.tier <= s.tier;
           return (

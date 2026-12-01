@@ -240,6 +240,7 @@ export const de: Dictionary = {
     nav: "Shop",
     title: "Shop & Avatar",
     intro: "Bau dir deinen eigenen Avatar und gib Coins für Frisuren, Hüte, Brillen und Profil-Hintergründe aus.",
+    introSimple: "Gib deine Coins für Profil-Hintergründe und Eis (Serien-Schutz) aus.",
     coins: "{n} Coins",
     howEarn: "Coins sind kostenlos – du verdienst sie nur durch Spielen: 1 Coin pro XP.",
     noRealMoney: "Kein echtes Geld, keine Zufalls-Kisten – du siehst immer genau, was du bekommst.",

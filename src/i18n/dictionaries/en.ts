@@ -238,6 +238,7 @@ export const en = {
     nav: "Shop",
     title: "Shop & Avatar",
     intro: "Build your own avatar and spend coins on hair, hats, glasses and profile backgrounds.",
+    introSimple: "Spend your coins on profile backgrounds and streak shields.",
     coins: "{n} coins",
     howEarn: "Coins are free – you earn them only by playing: 1 coin per XP.",
     noRealMoney: "No real money, no random boxes – you always see exactly what you get.",
