@@ -6,8 +6,6 @@ import { Mosaic, TileRow } from "@/components/tiles/tile-grids";
 import { ButtonLink } from "@/components/ui/button";
 import { DailyBonus } from "@/components/engage/daily-bonus";
 import { WeeklyQuests } from "@/components/engage/weekly-quests";
-import { EventCard } from "@/components/engage/event-card";
-import { GameOfDayCard } from "@/components/engage/game-of-day";
 import { GuildOfWeek } from "@/components/engage/guild-of-week";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { withLocale, type Locale } from "@/i18n/config";
@@ -21,7 +19,7 @@ import {
   allTiles,
   byCategory,
   newest, multiplayer } from "@/lib/catalog";
-import { GAME_RANK_SYSTEMS, gameRankForLevel } from "@/lib/game-ranks";
+import { gameRankForLevel } from "@/lib/game-ranks";
 import { getGuildBoard } from "@/lib/guilds/queries";
 import { levelFromXp } from "@/lib/levels";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -31,7 +29,7 @@ import { Icon } from "@/components/ui/icon";
 import { FramedAvatar } from "@/components/engage/framed-avatar";
 import { gameLooks } from "@/lib/game-looks";
 import { PlayerName } from "@/components/shop/player-name";
-import { WrappedBanner } from "@/components/wrapped/wrapped-banner";
+import { ContinueTile, EventTile, GameOfDayTile, HomeTiles, WrappedTile } from "@/components/engage/home-tiles";
 
 export default async function HomePage() {
   const { locale, dict } = await getDictionary();
@@ -43,25 +41,28 @@ export default async function HomePage() {
     .slice(0, 12);
 
   return (
-    <div className="w-full space-y-9 px-4 py-5 sm:px-6">
+    <div className="w-full space-y-6 px-4 py-4 sm:space-y-8 sm:px-6">
       <h1 className="sr-only">{b.forYou}</h1>
       <Suspense
         fallback={<div className="h-16 animate-pulse rounded-2xl bg-surface" />}
       >
         <MyStrip locale={locale} dict={dict} />
       </Suspense>
-      <Suspense fallback={null}>
-        <ContinueCard locale={locale} dict={dict} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <WrappedBanner locale={locale} dict={dict} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <EventCard locale={locale} dict={dict} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <GameOfDayCard locale={locale} dict={dict} />
-      </Suspense>
+      {/* Kleine Kacheln nebeneinander, damit man gleich die Spiele sieht */}
+      <HomeTiles>
+        <Suspense fallback={null}>
+          <ContinueTile locale={locale} dict={dict} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <GameOfDayTile locale={locale} dict={dict} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <EventTile locale={locale} dict={dict} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <WrappedTile locale={locale} dict={dict} />
+        </Suspense>
+      </HomeTiles>
 
       {/* Abteilungen gleich oben – bunte Knöpfe für jede Kategorie */}
       <nav
@@ -208,38 +209,6 @@ export default async function HomePage() {
 
 /** „Zuletzt gespielt“ – am Konto gespeichert, nur für angemeldete Spieler */
 /** Große Karte „Weiterspielen“ mit dem zuletzt gespielten Spiel (nur angemeldet). */
-async function ContinueCard({ locale, dict }: { locale: Locale; dict: Dictionary }) {
-  const user = await getCurrentUser();
-  if (!user) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.from("game_recent").select("game_key").eq("user_id", user.id).order("played_at", { ascending: false }).limit(1);
-  const key = data?.[0]?.game_key;
-  if (!key) return null;
-  const [tile] = await tilesForKeys(locale, [key]);
-  if (!tile || tile.kind !== "arcade") return null;
-  const b = dict.browse;
-  return (
-    <Link
-      href={tile.href}
-      className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border bg-surface p-3 shadow-sm transition-transform hover:-translate-y-0.5 sm:gap-5 sm:p-4"
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element -- Vorschaubild des Partners */}
-      <img src={tile.cover} alt="" className="h-20 w-28 shrink-0 rounded-xl object-cover sm:h-24 sm:w-36" />
-      <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-accent-hover">
-          <Icon name="joystick" size={16} /> {b.continueTitle}
-        </p>
-        <p className="mt-1 truncate text-lg font-black sm:text-2xl">{tile.title}</p>
-        <p className="text-xs text-subtle">{b.categories[tile.category]}</p>
-      </div>
-      <span className="flex h-12 shrink-0 items-center gap-2 rounded-full bg-accent px-5 font-black text-white shadow-lg transition-transform group-hover:scale-105">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z" /></svg>
-        <span className="hidden sm:inline">{b.continuePlay}</span>
-      </span>
-    </Link>
-  );
-}
-
 async function RecentRow({
   locale,
   dict,
@@ -378,10 +347,10 @@ async function MyStrip({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const user = await getCurrentUser();
   if (!user) {
     return (
-      <div className="flex flex-col gap-3 rounded-2xl border border-accent/30 bg-gradient-to-r from-accent-soft to-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <p className="font-black">{t.heroTitle}</p>
-          <p className="text-sm text-muted">{t.heroText}</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border border-accent/30 bg-gradient-to-r from-accent-soft to-surface p-3">
+        <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+          <p className="font-black leading-tight">{t.heroTitle}</p>
+          <p className="hidden text-sm text-muted md:block">{t.heroText}</p>
         </div>
         <div className="flex shrink-0 gap-2">
           <ButtonLink href={withLocale(locale, "/register")} size="sm">
@@ -419,59 +388,36 @@ async function MyStrip({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const alive = claimedToday || st?.last_day === yesterdayStr || (missed >= 1 && missed <= freezes);
   const g = dict.engage;
   return (
-    <div className="grid gap-3 rounded-2xl border border-border bg-surface p-3 sm:p-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-center xl:gap-5">
-      <Link
-        href={withLocale(locale, "/account")}
-        className="grid items-center gap-3 rounded-xl transition-opacity hover:opacity-90 sm:grid-cols-[auto_1fr_1fr] sm:gap-5"
-      >
-        <div className="flex items-center gap-3">
-          <FramedAvatar frame={user.gameFrame} size={44}>
-            <Avatar
-              url={user.avatarUrl}
-              game={user.gameAvatar}
-              name={user.username}
-              size={44}
-              className={user.gameFrame && user.gameFrame !== "none" ? "border-0" : "border-2 border-accent/60"}
-            />
-          </FramedAvatar>
-          <div className="min-w-0">
-            <p className="truncate font-bold">{user.username}</p>
-            <p className="text-xs font-semibold text-accent-hover">
-              {GAME_RANK_SYSTEMS[user.gameRankSystem].label} ·{" "}
-              {rank.current.name}
+    <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-surface p-2.5 sm:flex-row sm:items-center sm:gap-4 sm:p-3">
+      <Link href={withLocale(locale, "/account")} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl transition-opacity hover:opacity-90">
+        <FramedAvatar frame={user.gameFrame} size={38}>
+          <Avatar
+            url={user.avatarUrl}
+            game={user.gameAvatar}
+            name={user.username}
+            size={38}
+            className={user.gameFrame && user.gameFrame !== "none" ? "border-0" : "border-2 border-accent/60"}
+          />
+        </FramedAvatar>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2 text-xs">
+            <p className="min-w-0 truncate">
+              <span className="font-black text-foreground">Lv. {lvl.level}</span>{" "}
+              <span className="font-semibold text-accent-hover">{rank.current.name}</span>
             </p>
-          </div>
-        </div>
-        <div>
-          <div className="flex justify-between text-xs text-muted">
-            <span className="font-bold text-foreground">Lv. {lvl.level}</span>
-            <span>
-              {lvl.xpForNext - lvl.xpIntoLevel} XP → Lv. {lvl.level + 1}
+            <span className="shrink-0 text-muted">
+              {t.todayXp.replace("{today}", String(today)).replace("{cap}", String(cap))}
             </span>
           </div>
-          <ProgressBar
-            className="mt-1.5"
-            value={lvl.xpIntoLevel}
-            max={lvl.xpForNext}
-            label={dict.auth.account.level}
-          />
-        </div>
-        <div>
-          <p className="text-xs text-muted">
-            {t.todayXp
-              .replace("{today}", String(today))
-              .replace("{cap}", String(cap))}
+          <ProgressBar className="mt-1" value={lvl.xpIntoLevel} max={lvl.xpForNext} label={dict.auth.account.level} />
+          <p className="mt-0.5 text-[11px] text-subtle">
+            {lvl.xpForNext - lvl.xpIntoLevel} XP → Lv. {lvl.level + 1}
           </p>
-          <ProgressBar
-            className="mt-1.5"
-            value={today}
-            max={cap}
-            label={t.gameXp}
-          />
         </div>
       </Link>
-      <div className="border-t border-border pt-3 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
+      <div className="border-t border-border pt-2.5 sm:w-[300px] sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
         <DailyBonus
+          compact
           claimedToday={claimedToday}
           streak={alive ? (st?.current ?? 0) : 0}
           best={st?.best ?? 0}
