@@ -1,6 +1,6 @@
 import "server-only";
 import { withLocale, type Locale, tr } from "@/i18n/config";
-import { activeSources, getPicks, hiddenIds, providerCatalog } from "@/lib/arcade/sources";
+import { activeSources, getPicks, hiddenIds, isHiddenIn, providerCatalog } from "@/lib/arcade/sources";
 import { getCommunityCatalog } from "@/lib/arcade/community";
 import type { ArcadeGame } from "@/lib/arcade/types";
 import { OWN_GAMES_ENABLED, VISIBLE_GAMES, type GameInfo, type GameSlug } from "@/lib/games/registry";
@@ -125,7 +125,7 @@ export async function arcadeTiles(locale: Locale): Promise<Tile[]> {
   const seen = new Set<string>();
   const out: Tile[] = [];
   for (const g of [...featured, ...mixed]) {
-    if (seen.has(g.id) || hidden.has(g.id)) continue;
+    if (seen.has(g.id) || isHiddenIn(hidden, g.id)) continue;
     seen.add(g.id);
     out.push({
       kind: "arcade" as const,

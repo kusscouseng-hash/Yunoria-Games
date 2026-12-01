@@ -27,7 +27,7 @@ export async function CosmeticsCard({ user, dict }: { user: CurrentUser; dict: D
         <Icon name="crown" size={24} /> {c.heading}
       </h2>
       <CosmeticsPicker
-        avatar={<Avatar url={user.avatarUrl} name={user.username} size={44} className="border-0" />}
+        avatar={<Avatar url={user.avatarUrl} game={user.gameAvatar} name={user.username} size={44} className="border-0" />}
         frame={user.gameFrame ?? "none"}
         title={user.gameTitle ?? ""}
         unlockedFrames={unlockedFrames}

@@ -33,7 +33,7 @@ export async function UserNav({ locale, loginLabel, accountLabel, levelUpLabels 
   return (
     <div className="flex items-center gap-1">
       <ActivityPing />
-      {levelUpLabels && <LevelUpWatcher userId={user.id} xp={user.gameXp} system={user.gameRankSystem} labels={levelUpLabels} />}
+      {levelUpLabels && <LevelUpWatcher userId={user.id} username={user.username} locale={locale} xp={user.gameXp} system={user.gameRankSystem} labels={levelUpLabels} />}
       {user.role === "admin" && (
         <Link
           href={withLocale(locale, "/admin/arcade")}
@@ -54,7 +54,7 @@ export async function UserNav({ locale, loginLabel, accountLabel, levelUpLabels 
     >
       {user.avatarUrl ? (
         <FramedAvatar frame={user.gameFrame} size={32}>
-          <Avatar url={user.avatarUrl} name={user.username} size={32} className={user.gameFrame && user.gameFrame !== "none" ? "border-0" : undefined} />
+          <Avatar url={user.avatarUrl} game={user.gameAvatar} name={user.username} size={32} className={user.gameFrame && user.gameFrame !== "none" ? "border-0" : undefined} />
         </FramedAvatar>
       ) : (
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-xs font-bold uppercase text-accent-foreground">

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
 import { locales } from "@/i18n/config";
 
-const PRIVATE = ["/admin", "/account", "/search", "/auth", "/reset-password", "/friends"];
+const PRIVATE = ["/admin", "/account", "/search", "/auth", "/reset-password", "/friends", "/shop", "/pass"];
 
 export default function robots(): MetadataRoute.Robots {
   return {

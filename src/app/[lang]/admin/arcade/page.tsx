@@ -267,10 +267,15 @@ async function ReportsPanel({ locale }: { locale: Locale }) {
   const sources = activeSources();
   const catalogs = await Promise.all(sources.map((s) => providerCatalog(s)));
   const byKey = new Map(catalogs.flat().map((g) => [g.id.toLowerCase(), g]));
+  const { data: autoRows } = await supabase.from("game_auto_hidden").select("game_key, status");
+  const auto = new Set((autoRows ?? []).filter((r) => r.status === "hidden").map((r) => r.game_key));
   return (
     <section className="rounded-2xl border-2 border-amber-400/60 bg-amber-400/10 p-4">
       <h2 className="text-lg font-black">Meldungen von Spielern ({data.length})</h2>
       <p className="mt-0.5 text-sm text-muted">Teste das Spiel. Ist es kaputt oder unpassend: „Verstecken“. Sonst: „Erledigt“.</p>
+      <p className="mt-0.5 text-xs text-subtle">
+        Melden 5 verschiedene Konten (mind. 3 Tage alt) ein Spiel in 7 Tagen, wird es automatisch vorläufig versteckt. „Erledigt“ holt es zurück und schützt es vor erneutem Auto-Verstecken.
+      </p>
       <ul className="mt-3 flex flex-col gap-2">
         {data.map((r) => {
           const g = byKey.get(r.game_key);
@@ -285,6 +290,7 @@ async function ReportsPanel({ locale }: { locale: Locale }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-bold">
                   {g?.title ?? r.game_key} <span className="text-sm font-black text-amber-600 dark:text-amber-300">× {r.reports}</span>
+                  {auto.has(r.game_key) && <span className="ml-2 rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-black text-red-600 dark:text-red-300">automatisch versteckt</span>}
                 </p>
                 <p className="text-xs text-muted">
                   {Object.entries(r.reasons ?? {})

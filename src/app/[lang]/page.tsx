@@ -29,6 +29,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { GuildColor } from "@/lib/supabase/database.types";
 import { Icon } from "@/components/ui/icon";
 import { FramedAvatar } from "@/components/engage/framed-avatar";
+import { gameAvatars } from "@/lib/game-looks";
 
 export default async function HomePage() {
   const { locale, dict } = await getDictionary();
@@ -402,12 +403,15 @@ async function MyStrip({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   // Tagesbonus-Serie: zählt nur, wenn zuletzt heute oder gestern abgeholt (deutsche Zeit)
   const { data: st } = await supabase
     .from("game_streaks")
-    .select("current, best, last_day")
+    .select("*")
     .eq("user_id", user.id)
     .maybeSingle();
   const { todayStr, yesterdayStr } = berlinDays();
   const claimedToday = st?.last_day === todayStr;
-  const alive = claimedToday || st?.last_day === yesterdayStr;
+  // Mit „Eis“ (Migration G19) überlebt die Serie so viele verpasste Tage, wie man Eis hat
+  const freezes = (st as { freezes?: number } | null)?.freezes ?? 0;
+  const missed = st?.last_day ? Math.round((Date.parse(todayStr) - Date.parse(st.last_day)) / 86_400_000) - 1 : 99;
+  const alive = claimedToday || st?.last_day === yesterdayStr || (missed >= 1 && missed <= freezes);
   const g = dict.engage;
   return (
     <div className="grid gap-3 rounded-2xl border border-border bg-surface p-3 sm:p-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-center xl:gap-5">
@@ -419,6 +423,7 @@ async function MyStrip({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           <FramedAvatar frame={user.gameFrame} size={44}>
             <Avatar
               url={user.avatarUrl}
+              game={user.gameAvatar}
               name={user.username}
               size={44}
               className={user.gameFrame && user.gameFrame !== "none" ? "border-0" : "border-2 border-accent/60"}
@@ -465,6 +470,7 @@ async function MyStrip({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           claimedToday={claimedToday}
           streak={alive ? (st?.current ?? 0) : 0}
           best={st?.best ?? 0}
+          freezes={freezes}
           labels={{
             title: g.dailyTitle,
             claim: g.dailyClaim,
@@ -472,6 +478,8 @@ async function MyStrip({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             streak: g.dailyStreak,
             best: g.dailyBest,
             got: g.dailyGot,
+            freezes: g.dailyFreezes,
+            freezeUsed: g.dailyFreezeUsed,
           }}
         />
       </div>
@@ -492,6 +500,7 @@ async function TopPlayers({
     p_limit: 5,
   });
   const rows = data ?? [];
+  const avatars = await gameAvatars(rows.map((r) => r.user_id));
   return (
     <div className="rounded-2xl border border-border bg-surface p-5">
       <h2 className="text-lg font-black">{t.topPlayers}</h2>
@@ -511,7 +520,7 @@ async function TopPlayers({
                 <span className="w-6 text-sm font-black text-subtle">
                   {r.place}
                 </span>
-                <Avatar url={r.avatar_url} name={r.username} size={34} />
+                <Avatar url={r.avatar_url} game={avatars.get(r.user_id)} name={r.username} size={34} />
                 <span className="flex-1 truncate font-semibold">
                   {r.username}
                 </span>

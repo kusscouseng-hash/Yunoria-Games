@@ -21,6 +21,8 @@ export function sidebarGroups(locale: Locale, dict: Dictionary): SidebarGroup[] 
         { href: withLocale(locale, "/leaderboard"), label: dict.nav.leaderboard, icon: "trophy", tint: "#fbbf24" },
         { href: withLocale(locale, "/guilds"), label: dict.nav.guilds, icon: "shield", tint: "#60a5fa" },
         { href: withLocale(locale, "/friends"), label: dict.friends.nav, icon: "friends", tint: "#38bdf8" },
+        { href: withLocale(locale, "/shop"), label: dict.shop.nav, icon: "gem", tint: "#f59e0b" },
+        { href: withLocale(locale, "/pass"), label: dict.pass.nav, icon: "star", tint: "#a78bfa" },
       ],
     },
     {

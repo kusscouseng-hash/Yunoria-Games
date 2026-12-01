@@ -96,14 +96,34 @@ export async function getHidden(): Promise<HiddenGame[] | null> {
   }
 }
 
-/** Nur die IDs der versteckten Spiele (zum Herausfiltern) */
+export const AUTO_HIDDEN_TAG = "auto-hidden";
+
+/** Wegen vieler Meldungen vorläufig versteckte Spiele (Migration G21), kleingeschrieben */
+export async function getAutoHidden(): Promise<string[]> {
+  "use cache";
+  cacheTag(AUTO_HIDDEN_TAG);
+  cacheLife("minutes");
+  try {
+    const { data, error } = await createPublicClient().from("game_auto_hidden").select("game_key").eq("status", "hidden").limit(2000);
+    return error || !data ? [] : data.map((r) => r.game_key);
+  } catch {
+    return [];
+  }
+}
+
+/** IDs der versteckten Spiele (vom Admin + automatisch); Abfrage per has(id) oder has(id.toLowerCase()) */
 export async function hiddenIds(): Promise<Set<string>> {
-  return new Set(((await getHidden()) ?? []).map((h) => h.id));
+  const [manual, auto] = await Promise.all([getHidden(), getAutoHidden()]);
+  return new Set([...(manual ?? []).map((h) => h.id), ...auto]);
+}
+/** Ist ein Spiel versteckt? */
+export function isHiddenIn(set: Set<string>, id: string): boolean {
+  return set.has(id) || set.has(id.toLowerCase());
 }
 
 /** Ein Spiel finden – erst in der Auswahl, dann in den Katalogen (alte Links, Vorschau im Admin) */
 export async function findArcadeGame(id: string): Promise<ArcadeGame | null> {
-  if ((await hiddenIds()).has(id)) return null;
+  if (isHiddenIn(await hiddenIds(), id)) return null;
   if (id.startsWith("cm-")) return (await getCommunityCatalog()).find((g) => g.id === id) ?? null;
   const picks = await getPicks();
   const picked = picks?.find((g) => g.id === id);

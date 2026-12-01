@@ -20,6 +20,7 @@ import { Icon } from "@/components/ui/icon";
 import { GuildDuel } from "@/components/guilds/guild-duel";
 import { GuildGoal } from "@/components/guilds/guild-goal";
 import { GuildChatSection } from "@/components/guilds/guild-chat-section";
+import { gameAvatars } from "@/lib/game-looks";
 
 type Props = PageProps<"/[lang]/guilds/[tag]">;
 
@@ -62,6 +63,7 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
   const tierInfo = tiers.get(guild.id) ?? { tier: 3, limit: 30 };
   const limit = tierInfo.limit;
   const myGuild = user ? (await guildTagsFor([user.id])).get(user.id) ?? null : null;
+  const avatars = await gameAvatars(roster.map((m) => m.user_id));
   const me = user ? roster.find((m) => m.user_id === user.id) ?? null : null;
   const isLeader = me?.role === "leader";
   const renameAt = renameAvailableAt(guild.name_changed_at);
@@ -176,7 +178,7 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
             return (
               <li key={m.user_id} className={cn("flex flex-wrap items-center gap-3 border-b border-border/70 px-4 py-3 last:border-b-0", user?.id === m.user_id && "bg-accent-soft")}>
                 <span className="w-6 text-center text-sm font-black text-subtle">{i + 1}</span>
-                <Avatar url={m.avatar_url} name={m.username} size={40} />
+                <Avatar url={m.avatar_url} game={avatars.get(m.user_id)} name={m.username} size={40} />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 font-semibold">
                     <Link href={withLocale(locale, `/u/${encodeURIComponent(m.username)}`)} className="truncate hover:text-accent-hover hover:underline">

@@ -63,7 +63,18 @@ export type GuildRow = {
   created_at: string;
   updated_at: string;
 };
-export type GameProfileRow = { user_id: string; xp: number; rank_system: "league" | "arcade" | "ninja" | "space"; games_played: number; updated_at: string };
+export type GameProfileRow = {
+  user_id: string;
+  xp: number;
+  rank_system: "league" | "arcade" | "ninja" | "space";
+  games_played: number;
+  updated_at: string;
+  frame?: string;
+  title?: string | null;
+  coins?: number;
+  avatar?: unknown;
+  banner?: string;
+};
 export type GameBestScoreRow = { user_id: string; game: string; score: number; achieved_at: string };
 export type GameScoreEventRow = { id: number; user_id: string; game: string; score: number; duration_ms: number; xp: number; created_at: string };
 export type GuildMemberRow = { guild_id: string; user_id: string; role: GuildRole; joined_at: string };
@@ -276,6 +287,7 @@ export type Database = {
       guilds: Table<GuildRow, never, never>;
       guild_members: Table<GuildMemberRow, never, never>;
       game_profiles: Table<GameProfileRow, never, never>;
+      game_auto_hidden: Table<{ game_key: string; status: "hidden" | "kept"; reports: number; created_at: string }, never, never>;
       community_games: Table<
         {
           id: string; slug: string; owner_id: string; title: string; description: string; category: string; embed_url: string; cover_url: string;
@@ -380,6 +392,16 @@ export type Database = {
       dismiss_chat_reports: { Args: { p_id: number }; Returns: undefined };
       guild_goal: { Args: { p_guild: string }; Returns: unknown };
       claim_guild_goal: { Args: Record<string, never>; Returns: unknown };
+      buy_item: { Args: { p_id: string }; Returns: unknown };
+      my_shop: { Args: Record<string, never>; Returns: unknown };
+      set_game_avatar: { Args: { p: unknown }; Returns: undefined };
+      set_game_banner: { Args: { p_id: string }; Returns: undefined };
+      ensure_week_champions: { Args: Record<string, never>; Returns: undefined };
+      champion_stats: { Args: { p_user: string }; Returns: unknown };
+      last_week_champions: { Args: Record<string, never>; Returns: { place: number; user_id: string; username: string; avatar_url: string | null; xp: number }[] };
+      pass_state: { Args: Record<string, never>; Returns: unknown };
+      claim_pass: { Args: Record<string, never>; Returns: unknown };
+      admin_auto_hidden_decide: { Args: { p_key: string; p_keep: boolean }; Returns: undefined };
       record_referral: { Args: { p_inviter: string }; Returns: string };
       my_referrals: { Args: Record<string, never>; Returns: { username: string; avatar_url: string | null; xp: number; joined: string; rewarded: boolean; ready: boolean }[] };
       claim_referral_rewards: { Args: Record<string, never>; Returns: unknown };

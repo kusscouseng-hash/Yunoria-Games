@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 import { removeFriend, respondFriendRequest } from "@/lib/friends/actions";
 import { levelFromXp } from "@/lib/levels";
 import { createClient } from "@/lib/supabase/server";
+import { gameAvatars } from "@/lib/game-looks";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDictionary();
@@ -56,7 +57,7 @@ async function Body({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const ranking = rows.filter((r) => r.kind === "friend" || r.kind === "me").sort((a, b) => b.week_xp - a.week_xp || b.xp - a.xp);
   const incoming = rows.filter((r) => r.kind === "incoming");
   const outgoing = rows.filter((r) => r.kind === "outgoing");
-  const { arcade } = await allTiles(locale);
+  const [{ arcade }, avatars] = await Promise.all([allTiles(locale), gameAvatars(rows.map((r) => r.user_id))]);
   const games = new Map(arcade.map((g) => [g.kind === "arcade" ? g.game.id.toLowerCase() : "", g]));
   // „spielt gerade“ = in den letzten 10 Minuten ein Spiel geöffnet
   const nowMs = Date.parse(new Date().toISOString());
@@ -112,7 +113,7 @@ async function Body({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               <li key={r.user_id} className={cn("flex items-center gap-3 rounded-xl p-2.5", me ? "bg-accent-soft ring-1 ring-accent/40" : "bg-surface-2")}>
                 <span className={cn("w-7 text-center text-lg font-black", i === 0 ? "text-amber-500" : "text-subtle")}>{i + 1}</span>
                 <FramedAvatar frame={r.frame} size={40}>
-                  <Avatar url={r.avatar_url} name={r.username} size={40} className={r.frame && r.frame !== "none" ? "border-0" : undefined} />
+                  <Avatar url={r.avatar_url} game={avatars.get(r.user_id)} name={r.username} size={40} className={r.frame && r.frame !== "none" ? "border-0" : undefined} />
                 </FramedAvatar>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">

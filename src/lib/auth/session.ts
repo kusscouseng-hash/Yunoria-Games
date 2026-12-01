@@ -30,6 +30,10 @@ export type CurrentUser = {
   /** Profilrahmen und Titel (Migration G9) */
   gameFrame: string | null;
   gameTitle: string | null;
+  /** Avatar-Baukasten, Hintergrund und Coins (Migration G19) */
+  gameAvatar: unknown;
+  gameBanner: string | null;
+  gameCoins: number;
 };
 
 /**
@@ -81,5 +85,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     gameRankSystem: isGameRankSystem(game?.rank_system) ? game.rank_system : "league",
     gameFrame: (game as { frame?: string } | null)?.frame ?? null,
     gameTitle: (game as { title?: string | null } | null)?.title ?? null,
+    gameAvatar: (game as { avatar?: unknown } | null)?.avatar ?? null,
+    gameBanner: (game as { banner?: string | null } | null)?.banner ?? null,
+    gameCoins: (game as { coins?: number } | null)?.coins ?? 0,
   };
 });

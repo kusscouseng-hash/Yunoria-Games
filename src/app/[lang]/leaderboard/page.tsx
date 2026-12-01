@@ -19,6 +19,7 @@ import { PeriodNav } from "@/components/leaderboard/period-nav";
 import { getPlayerBoard, toPeriod, warmBoards, PERIODS, type Period } from "@/lib/leaderboard";
 import { Icon } from "@/components/ui/icon";
 import { FramedAvatar, GameTitle } from "@/components/engage/framed-avatar";
+import { WeekChampions } from "@/components/engage/week-champions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDictionary();
@@ -39,6 +40,9 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/[lan
         </h1>
         <p className="mx-auto mt-2 max-w-xl text-sm text-muted">{dict.leaderboard.description}</p>
       </div>
+      <Suspense fallback={null}>
+        <WeekChampions locale={locale} dict={dict} />
+      </Suspense>
       <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-[var(--radius-card)] bg-surface" />}>
         <Board locale={locale} dict={dict} searchParams={searchParams} />
       </Suspense>
@@ -127,7 +131,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
                       name: r.username,
                       picture: (
                         <FramedAvatar frame={looks[r.user_id]?.frame} size={84}>
-                          <Avatar url={r.avatar_url} name={r.username} size={84} className="border-0" />
+                          <Avatar url={r.avatar_url} game={looks[r.user_id]?.avatar} name={r.username} size={84} className="border-0" />
                         </FramedAvatar>
                       ),
                       round: true,
@@ -159,7 +163,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
                           href={x.href}
                           picture={
                             <FramedAvatar frame={looks[r.user_id]?.frame} size={40}>
-                              <Avatar url={r.avatar_url} name={r.username} size={40} className={looks[r.user_id]?.frame && looks[r.user_id]?.frame !== "none" ? "border-0" : undefined} />
+                              <Avatar url={r.avatar_url} game={looks[r.user_id]?.avatar} name={r.username} size={40} className={looks[r.user_id]?.frame && looks[r.user_id]?.frame !== "none" ? "border-0" : undefined} />
                             </FramedAvatar>
                           }
                           name={r.username}

@@ -55,7 +55,7 @@ export async function rateGame(key: string, value: -1 | 0 | 1): Promise<RatingSu
 
 // ------------------------------------------------------------ Tägliche Belohnung
 
-export type DailyResult = { claimed: boolean; streak: number; best: number; xp: number } | null;
+export type DailyResult = { claimed: boolean; streak: number; best: number; xp: number; freezes?: number; freeze_used?: number } | null;
 
 export async function claimDailyBonus(): Promise<DailyResult> {
   const supabase = await createClient();

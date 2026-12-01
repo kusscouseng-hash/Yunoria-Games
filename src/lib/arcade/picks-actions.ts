@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { PICKS_TAG, providerCatalog } from "./sources";
+import { PICKS_TAG, providerCatalog, AUTO_HIDDEN_TAG } from "./sources";
 import { isArcadeSource } from "./types";
 
 /**
@@ -70,6 +70,9 @@ export async function toggleHidden(fd: FormData): Promise<void> {
     await supabase.from("arcade_picks").delete().eq("game_id", id);
     // Offene Meldungen zu diesem Spiel sind damit erledigt (fehlt Migration G7 → egal)
     await supabase.rpc("resolve_game_reports", { p_key: id.toLowerCase() });
+    // Ein automatisch verstecktes Spiel ist jetzt dauerhaft versteckt → Auto-Eintrag weg (fehlt G21 → egal)
+    await supabase.rpc("admin_auto_hidden_decide", { p_key: id.toLowerCase(), p_keep: false });
+    updateTag(AUTO_HIDDEN_TAG);
   } else {
     return;
   }
@@ -83,7 +86,10 @@ export async function resolveReports(fd: FormData): Promise<void> {
   const key = String(fd.get("key") ?? "");
   if (!/^[a-z0-9:-]{1,80}$/.test(key)) return;
   const supabase = await createClient();
-  await supabase.rpc("resolve_game_reports", { p_key: key });
+  // „Erledigt“ = Spiel bleibt sichtbar; war es automatisch versteckt, wird es freigegeben und geschützt
+  const { error } = await supabase.rpc("admin_auto_hidden_decide", { p_key: key, p_keep: true });
+  if (error) await supabase.rpc("resolve_game_reports", { p_key: key });
+  updateTag(AUTO_HIDDEN_TAG);
   revalidatePath("/[lang]/admin/arcade", "page");
 }
 

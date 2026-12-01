@@ -90,7 +90,7 @@ async function AccountDetails({
       <Card className="p-6">
         <div className="flex items-center gap-4">
           <FramedAvatar frame={user.gameFrame} size={64}>
-            <Avatar url={user.avatarUrl} name={user.username} size={64} className={user.gameFrame && user.gameFrame !== "none" ? "border-0" : "border-2 border-accent/60"} />
+            <Avatar url={user.avatarUrl} game={user.gameAvatar} name={user.username} size={64} className={user.gameFrame && user.gameFrame !== "none" ? "border-0" : "border-2 border-accent/60"} />
           </FramedAvatar>
           <div className="min-w-0">
             <p className="truncate text-xl font-bold">{user.username}</p>

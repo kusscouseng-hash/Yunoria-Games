@@ -4,6 +4,9 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { levelFromXp } from "@/lib/levels";
 import { gameRankForLevel, type GameRankSystemId } from "@/lib/game-ranks";
+import { SHARE_LEVELS } from "@/lib/shop";
+import { withLocale, type Locale } from "@/i18n/config";
+import { ShareButton } from "@/components/shop/share-button";
 
 const EVENT = "yg-xp";
 
@@ -12,7 +15,7 @@ export function announceXp(totalXp: number) {
   window.dispatchEvent(new CustomEvent<number>(EVENT, { detail: totalXp }));
 }
 
-type Labels = { title: string; text: string; newRank: string; ok: string };
+type Labels = { title: string; text: string; newRank: string; ok: string; share: string; shareText: string; shareSaved: string };
 
 const SEEN = "yg-level-seen";
 function subscribeSeen(cb: () => void) {
@@ -28,7 +31,7 @@ function subscribeSeen(cb: () => void) {
  * Merkt sich das zuletzt gesehene Level (pro Konto, im Browser). Steigt es,
  * erscheint ein Fenster mit Konfetti – beim ersten Besuch nur merken, nicht feiern.
  */
-export function LevelUpWatcher({ userId, xp, system, labels }: { userId: string; xp: number; system: GameRankSystemId; labels: Labels }) {
+export function LevelUpWatcher({ userId, username, locale, xp, system, labels }: { userId: string; username: string; locale: Locale; xp: number; system: GameRankSystemId; labels: Labels }) {
   const key = `yg-level-${userId}`;
   const [eventXp, setEventXp] = useState(0);
   const level = levelFromXp(Math.max(xp, eventXp)).level;
@@ -66,21 +69,24 @@ export function LevelUpWatcher({ userId, xp, system, labels }: { userId: string;
   const before = gameRankForLevel(system, seen).current.name;
   const after = gameRankForLevel(system, level).current.name;
   // Direkt an <body> hängen: Die Kopfleiste (bewegt sich beim Scrollen) würde das Fenster sonst mitnehmen
-  return createPortal(<LevelUpDialog level={level} rank={after !== before ? after : null} labels={labels} onClose={() => remember(level)} />, document.body);
+  return createPortal(<LevelUpDialog level={level} rank={after !== before ? after : null} username={username} locale={locale} labels={labels} onClose={() => remember(level)} />, document.body);
 }
 
-function LevelUpDialog({ level, rank, labels, onClose }: { level: number; rank: string | null; labels: Labels; onClose: () => void }) {
+function LevelUpDialog({ level, rank, username, locale, labels, onClose }: { level: number; rank: string | null; username: string; locale: Locale; labels: Labels; onClose: () => void }) {
+  // Teilen nur bei besonderen Leveln (nicht bei jedem Level-Up)
+  const shareable = (SHARE_LEVELS as readonly number[]).includes(level);
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     btn.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    const t = window.setTimeout(onClose, 9000);
+    // Bei Teilen-Leveln nicht automatisch schließen (man soll in Ruhe teilen können)
+    const t = shareable ? 0 : window.setTimeout(onClose, 9000);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.clearTimeout(t);
     };
-  }, [onClose]);
+  }, [onClose, shareable]);
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="lvl-title">
@@ -99,7 +105,16 @@ function LevelUpDialog({ level, rank, labels, onClose }: { level: number; rank: 
             {labels.newRank.replace("{rank}", rank)}
           </p>
         )}
-        <button ref={btn} type="button" onClick={onClose} className="mt-5 block w-full rounded-2xl bg-accent py-3 text-lg font-black text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-95">
+        {shareable && (
+          <ShareButton
+            imagePath={`/api/share/${encodeURIComponent(username)}?level=${level}`}
+            pagePath={withLocale(locale, `/u/${encodeURIComponent(username)}`)}
+            text={labels.shareText.replace("{level}", String(level))}
+            labels={{ share: labels.share, saved: labels.shareSaved }}
+            className="mt-5 h-12 w-full bg-gradient-to-r from-pink-500 to-orange-400 text-base text-white shadow-lg"
+          />
+        )}
+        <button ref={btn} type="button" onClick={onClose} className="mt-3 block w-full rounded-2xl bg-accent py-3 text-lg font-black text-white shadow-lg transition-transform hover:scale-[1.02] active:scale-95">
           {labels.ok}
         </button>
       </div>
