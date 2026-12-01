@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dcefff">
+<title>Offline · Yunoria Games</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, #c9e6ff 0%, #dcefff 40%, #f3e9ff 100%);
+    color: #17194a;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    width: 100%; max-width: 460px; text-align: center;
+    background: #fff; border-radius: 24px; padding: 24px 20px;
+    box-shadow: 0 10px 40px rgb(23 25 74 / 0.15);
+  }
+  img.logo { width: 72px; height: 72px; border-radius: 18px; }
+  h1 { margin: 12px 0 4px; font-size: 26px; font-weight: 900; }
+  p { margin: 0 0 14px; color: #454d7f; }
+  button {
+    font: inherit; font-weight: 900; border: 0; cursor: pointer;
+    background: #6c47ff; color: #fff; border-radius: 999px; padding: 12px 22px;
+    box-shadow: 0 6px 18px rgb(108 71 255 / 0.35);
+  }
+  button.light { background: #eef4ff; color: #17194a; box-shadow: none; }
+  canvas {
+    width: 100%; height: 260px; display: block; margin: 14px 0 10px;
+    border-radius: 18px; background: linear-gradient(180deg, #1d2254, #343b82);
+    touch-action: none; cursor: pointer;
+  }
+  .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .score { font-weight: 900; color: #6c47ff; }
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTIwIDUyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJZdW5vcmlhIEdhbWVzOiBsw6RjaGVsbmRlciBHYW1lLUNvbnRyb2xsZXIiPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLDYyKSI+CjxwYXRoIGQ9Ik0xMjggNzAgSDM5MiBDNDY2IDcwIDUxMCAxMjIgNTEwIDE5NiBDNTEwIDI3NiA0NzggMzI2IDQyOCAzMjYgQzM5MiAzMjYgMzcyIDMwMCAzNTIgMjcwIEgxNjggQzE0OCAzMDAgMTI4IDMyNiA5MiAzMjYgQzQyIDMyNiAxMCAyNzYgMTAgMTk2IEMxMCAxMjIgNTQgNzAgMTI4IDcwIFoiIGZpbGw9IiNGRjVBNUYiLz4KPHBhdGggZD0iTTEyOCA3MCBIMzkyIEM0NDAgNzAgNDc2IDkyIDQ5NCAxMjggQzQ1MCAxMDQgNDAwIDEwMCAzNjAgMTAwIEgxNjAgQzEyMCAxMDAgNzAgMTA0IDI2IDEyOCBDNDQgOTIgODAgNzAgMTI4IDcwIFoiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMjIiLz4KPHJlY3QgeD0iMTUwIiB5PSI0NCIgd2lkdGg9IjcwIiBoZWlnaHQ9IjMwIiByeD0iMTIiIGZpbGw9IiNEOTQ1NEEiLz48cmVjdCB4PSIzMDAiIHk9IjQ0IiB3aWR0aD0iNzAiIGhlaWdodD0iMzAiIHJ4PSIxMiIgZmlsbD0iI0Q5NDU0QSIvPgo8ZyBmaWxsPSIjMUUxQjRCIj48cmVjdCB4PSI5NCIgeT0iMTY4IiB3aWR0aD0iNzgiIGhlaWdodD0iMjYiIHJ4PSI4Ii8+PHJlY3QgeD0iMTIwIiB5PSIxNDIiIHdpZHRoPSIyNiIgaGVpZ2h0PSI3OCIgcng9IjgiLz48L2c+CjxjaXJjbGUgY3g9IjQwNSIgY3k9IjE0MCIgcj0iMTciIGZpbGw9IiNGRkQxNjYiLz48Y2lyY2xlIGN4PSI0NDAiIGN5PSIxNzgiIHI9IjE3IiBmaWxsPSIjMDZENkEwIi8+PGNpcmNsZSBjeD0iMzcwIiBjeT0iMTc4IiByPSIxNyIgZmlsbD0iIzRDQzlGMCIvPjxjaXJjbGUgY3g9IjQwNSIgY3k9IjIxNiIgcj0iMTciIGZpbGw9IiNmZmZmZmYiLz4KPGNpcmNsZSBjeD0iMjI2IiBjeT0iMTY4IiByPSIxNCIgZmlsbD0iIzFFMUI0QiIvPjxjaXJjbGUgY3g9IjI5NCIgY3k9IjE2OCIgcj0iMTQiIGZpbGw9IiMxRTFCNEIiLz4KPGNpcmNsZSBjeD0iMjMxIiBjeT0iMTYyIiByPSI1IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMjk5IiBjeT0iMTYyIiByPSI1IiBmaWxsPSIjZmZmZmZmIi8+CjxjaXJjbGUgY3g9IjIwNCIgY3k9IjIwMCIgcj0iMTEiIGZpbGw9IiNGRjlBQTIiLz48Y2lyY2xlIGN4PSIzMTYiIGN5PSIyMDAiIHI9IjExIiBmaWxsPSIjRkY5QUEyIi8+CjxwYXRoIGQ9Ik0yMzYgMjAwIFEyNjAgMjI2IDI4NCAyMDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFFMUI0QiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjYyIiByPSIyNCIgZmlsbD0iI0Q5NDU0QSIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjI2MiIgcj0iMTUiIGZpbGw9IiMxRTFCNEIiLz4KPGNpcmNsZSBjeD0iMzIwIiBjeT0iMjYyIiByPSIyNCIgZmlsbD0iI0Q5NDU0QSIvPjxjaXJjbGUgY3g9IjMyMCIgY3k9IjI2MiIgcj0iMTUiIGZpbGw9IiMxRTFCNEIiLz4KPC9nPgo8L3N2Zz4K" alt="">
+  <h1 id="t">You're offline</h1>
+  <p id="d">No internet right now. Catch some stars while you wait!</p>
+  <canvas id="c" aria-label="Mini game: catch the stars"></canvas>
+  <p><span id="sl">Stars</span>: <span class="score" id="s">0</span> · <span id="bl">Best</span>: <span class="score" id="b">0</span></p>
+  <div class="row">
+    <button id="retry">Try again</button>
+    <button class="light" id="again">New round</button>
+  </div>
+</main>
+<script>
+(function () {
+  // Texte in 5 Sprachen (wie die Seite)
+  var L = {
+    en: ["You're offline", "No internet right now. Catch some stars while you wait!", "Stars", "Best", "Try again", "New round", "Tap the stars!"],
+    de: ["Du bist offline", "Gerade kein Internet. Fang ein paar Sterne, solange du wartest!", "Sterne", "Rekord", "Neu laden", "Neue Runde", "Tippe auf die Sterne!"],
+    es: ["Estás sin conexión", "No hay internet ahora. ¡Atrapa estrellas mientras esperas!", "Estrellas", "Récord", "Reintentar", "Nueva ronda", "¡Toca las estrellas!"],
+    pt: ["Você está offline", "Sem internet agora. Pegue estrelas enquanto espera!", "Estrelas", "Recorde", "Tentar de novo", "Nova rodada", "Toque nas estrelas!"],
+    fr: ["Tu es hors ligne", "Pas d'internet pour l'instant. Attrape des étoiles en attendant !", "Étoiles", "Record", "Réessayer", "Nouvelle partie", "Touche les étoiles !"]
+  };
+  var lang = (location.pathname.split("/")[1] || navigator.language || "en").slice(0, 2).toLowerCase();
+  var t = L[lang] || L.en;
+  document.documentElement.lang = L[lang] ? lang : "en";
+  ["t", "d", "sl", "bl", "retry", "again"].forEach(function (id, i) { document.getElementById(id).textContent = t[i]; });
+  document.getElementById("retry").onclick = function () { location.reload(); };
+  // Sobald das Internet wieder da ist: automatisch neu laden
+  window.addEventListener("online", function () { location.reload(); });
+
+  // Mini-Spiel: Sterne fallen – antippen zum Fangen
+  var c = document.getElementById("c"), ctx = c.getContext("2d");
+  var dpr = Math.min(2, window.devicePixelRatio || 1), W, H;
+  function size() { W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  size(); window.addEventListener("resize", size);
+  var stars = [], pops = [], score = 0, best = 0, last = 0, spawn = 0;
+  try { best = Number(localStorage.getItem("yg-offline-best")) || 0; } catch (e) {}
+  document.getElementById("b").textContent = best;
+  var colors = ["#facc15", "#f472b6", "#38bdf8", "#34d399", "#fb923c"];
+  function newRound() { stars = []; pops = []; score = 0; document.getElementById("s").textContent = 0; }
+  document.getElementById("again").onclick = newRound;
+  function star(x, y, r, color, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath();
+    for (var i = 0; i < 10; i++) { var a = (Math.PI / 5) * i, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(Math.sin(a) * rr, -Math.cos(a) * rr); }
+    ctx.closePath(); ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 12; ctx.fill(); ctx.restore();
+  }
+  function tap(e) {
+    var r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    for (var i = stars.length - 1; i >= 0; i--) {
+      var s = stars[i];
+      if (Math.hypot(s.x - x, s.y - y) < s.r + 14) {
+        stars.splice(i, 1); score++; pops.push({ x: s.x, y: s.y, t: 0, color: s.color });
+        document.getElementById("s").textContent = score;
+        if (score > best) { best = score; document.getElementById("b").textContent = best; try { localStorage.setItem("yg-offline-best", best); } catch (e2) {} }
+        return;
+      }
+    }
+  }
+  c.addEventListener("pointerdown", tap);
+  function frame(now) {
+    var dt = Math.min(50, now - (last || now)); last = now;
+    ctx.clearRect(0, 0, W, H);
+    spawn -= dt;
+    if (spawn <= 0) {
+      spawn = Math.max(380, 900 - score * 12);
+      stars.push({ x: 20 + Math.random() * (W - 40), y: -20, r: 14 + Math.random() * 8, v: 0.06 + Math.random() * 0.05 + score * 0.002, rot: 0, vr: (Math.random() - 0.5) * 0.004, color: colors[(Math.random() * colors.length) | 0] });
+    }
+    for (var i = stars.length - 1; i >= 0; i--) {
+      var s = stars[i]; s.y += s.v * dt; s.rot += s.vr * dt;
+      if (s.y - s.r > H) { stars.splice(i, 1); continue; }
+      star(s.x, s.y, s.r, s.color, s.rot);
+    }
+    for (var j = pops.length - 1; j >= 0; j--) {
+      var p = pops[j]; p.t += dt;
+      ctx.globalAlpha = Math.max(0, 1 - p.t / 350);
+      ctx.fillStyle = "#fff"; ctx.font = "900 18px system-ui"; ctx.textAlign = "center";
+      ctx.fillText("+1", p.x, p.y - p.t / 12); ctx.globalAlpha = 1;
+      if (p.t > 350) pops.splice(j, 1);
+    }
+    if (score === 0 && stars.length < 3) { ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = "800 16px system-ui"; ctx.textAlign = "center"; ctx.fillText(t[6], W / 2, H / 2); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

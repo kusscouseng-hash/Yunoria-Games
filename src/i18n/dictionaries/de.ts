@@ -221,6 +221,12 @@ export const de: Dictionary = {
     },
   },
   engage: {
+    gameOfDay: {
+      title: "Spiel des Tages",
+      badge: "Heute doppelte XP",
+      play: "Jetzt spielen",
+      note: "Jede gespielte Minute zählt doppelt – nur heute!",
+    },
     events: {
       names: {
         winter: "Winterfest",

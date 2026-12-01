@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArcadePlayer } from "@/components/arcade/arcade-player";
 import { GameActions } from "@/components/arcade/game-actions";
 import { ReportButton } from "@/components/arcade/report-button";
+import { GameOfDayBadge } from "@/components/engage/game-of-day";
 import { siteConfig } from "@/config/site";
 import type { RatingSummary } from "@/lib/arcade/actions";
 import { createClient } from "@/lib/supabase/server";
@@ -80,7 +81,14 @@ async function GameBody({ params }: { params: PageProps<"/[lang]/arcade/[game]">
     <GamePageLayout
       tile={tile}
       subtitle={`${catLabel} · ${(tile.game.creator ? t.byCreator.replace("{name}", tile.game.creator) + " · " : "") + t.provider.replace("{provider}", gameProvider(tile.game).name)}`}
-      player={<Player game={tile.game} locale={locale} dict={dict} />}
+      player={
+        <>
+          <Suspense fallback={null}>
+            <GameOfDayBadge locale={locale} gameId={tile.game.id} dict={dict} />
+          </Suspense>
+          <Player game={tile.game} locale={locale} dict={dict} />
+        </>
+      }
       recommended={recommend(tile, data.all)}
       recommendedTitle={b.recommended}
       originalLabel={b.original}

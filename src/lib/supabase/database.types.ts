@@ -356,6 +356,8 @@ export type Database = {
       top_rated_games: { Args: { p_limit?: number }; Returns: { game_key: string; up: number; down: number }[] };
       claim_daily_bonus: { Args: Record<string, never>; Returns: unknown };
       weekly_quests: { Args: Record<string, never>; Returns: unknown };
+      admin_stats: { Args: Record<string, never>; Returns: unknown };
+      ensure_game_of_day: { Args: { p_key: string }; Returns: string | null };
       submit_community_game: {
         Args: { p_title: string; p_description: string; p_category: string; p_embed_url: string; p_cover_url: string; p_portrait: boolean; p_proof_url: string | null; p_rights: boolean };
         Returns: string;

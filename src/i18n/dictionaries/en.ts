@@ -219,6 +219,12 @@ export const en = {
     },
   },
   engage: {
+    gameOfDay: {
+      title: "Game of the day",
+      badge: "Double XP today",
+      play: "Play now",
+      note: "Every minute you play counts twice – today only!",
+    },
     events: {
       names: {
         winter: "Winter Festival",

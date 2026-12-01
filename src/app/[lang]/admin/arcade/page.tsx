@@ -98,6 +98,9 @@ async function AdminBody({ locale, searchParams }: { locale: Locale; searchParam
       </div>
 
       <Suspense fallback={null}>
+        <StatsPanel locale={locale} />
+      </Suspense>
+      <Suspense fallback={null}>
         <ReportsPanel locale={locale} />
       </Suspense>
       <Suspense fallback={null}>
@@ -441,6 +444,76 @@ async function CommunityPanel({ locale }: { locale: Locale }) {
             ))}
           </ul>
         </details>
+      )}
+    </section>
+  );
+}
+
+type Stats = {
+  users_total: number; users_today: number; users_7d: number; players_total: number;
+  active_today: number; active_7d: number; minutes_today: number; minutes_7d: number; guilds: number;
+  days: { day: string; active: number; new: number }[];
+  top_games: { key: string; minutes: number; players: number }[];
+};
+
+/** Zahlen auf einen Blick (Migration G15). */
+async function StatsPanel({ locale }: { locale: Locale }) {
+  const { data, error } = await (await createClient()).rpc("admin_stats");
+  if (error || !data) return null;
+  const s = data as Stats;
+  const catalogs = await Promise.all(activeSources().map((src) => providerCatalog(src)));
+  const byKey = new Map(catalogs.flat().map((g) => [g.id.toLowerCase(), g]));
+  const max = Math.max(1, ...s.days.map((d) => Math.max(d.active, d.new)));
+  const tiles: [string, number, string][] = [
+    ["Konten gesamt", s.users_total, `+${s.users_today} heute · +${s.users_7d} in 7 Tagen`],
+    ["Aktiv heute", s.active_today, `${s.active_7d} in 7 Tagen`],
+    ["Spielminuten heute", s.minutes_today, `${s.minutes_7d} in 7 Tagen`],
+    ["Spieler mit XP", s.players_total, `${s.guilds} Gruppen`],
+  ];
+  return (
+    <section className="rounded-2xl border border-border bg-surface p-4">
+      <h2 className="text-lg font-black">Statistik</h2>
+      <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+        {tiles.map(([label, value, sub]) => (
+          <div key={label} className="rounded-xl bg-surface-2 p-3">
+            <p className="text-xs font-bold text-muted">{label}</p>
+            <p className="text-2xl font-black tabular-nums">{value.toLocaleString("de-DE")}</p>
+            <p className="text-[11px] text-subtle">{sub}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4">
+        <p className="mb-2 flex gap-4 text-xs font-bold text-muted">
+          <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-accent" />aktive Spieler</span>
+          <span><span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-pink-400" />neue Konten</span>
+        </p>
+        <div className="flex h-36 items-end gap-1">
+          {s.days.map((d) => (
+            <div key={d.day} className="flex h-full flex-1 flex-col items-center justify-end gap-0.5" title={`${d.day}: ${d.active} aktiv, ${d.new} neu`}>
+              <div className="flex w-full flex-1 items-end justify-center gap-0.5">
+                <div className="w-1/2 rounded-t bg-accent" style={{ height: `${(d.active / max) * 100}%` }} />
+                <div className="w-1/2 rounded-t bg-pink-400" style={{ height: `${(d.new / max) * 100}%` }} />
+              </div>
+              <span className="text-[9px] text-subtle">{d.day.slice(0, 2)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      {s.top_games.length > 0 && (
+        <div className="mt-4">
+          <p className="mb-1.5 text-sm font-bold">Meistgespielt (aktiv in den letzten 7 Tagen)</p>
+          <ol className="flex flex-col gap-1 text-sm">
+            {s.top_games.map((g, i) => (
+              <li key={g.key} className="flex items-center gap-2">
+                <span className="w-5 text-right font-black text-subtle">{i + 1}.</span>
+                <a href={withLocale(locale, `/arcade/${byKey.get(g.key)?.id ?? g.key}`)} target="_blank" rel="noopener" className="min-w-0 flex-1 truncate hover:underline">
+                  {byKey.get(g.key)?.title ?? g.key}
+                </a>
+                <span className="tabular-nums text-muted">{g.minutes} Min. · {g.players} Spieler</span>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </section>
   );

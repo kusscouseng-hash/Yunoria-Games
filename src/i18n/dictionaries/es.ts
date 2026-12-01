@@ -221,6 +221,12 @@ export const es: Dictionary = {
     },
   },
   engage: {
+    gameOfDay: {
+      title: "Juego del día",
+      badge: "XP doble hoy",
+      play: "Jugar ahora",
+      note: "Cada minuto cuenta doble, ¡solo hoy!",
+    },
     events: {
       names: {
         winter: "Festival de Invierno",
