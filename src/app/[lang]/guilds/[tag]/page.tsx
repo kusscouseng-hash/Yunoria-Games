@@ -20,7 +20,8 @@ import { Icon } from "@/components/ui/icon";
 import { GuildDuel } from "@/components/guilds/guild-duel";
 import { GuildGoal } from "@/components/guilds/guild-goal";
 import { GuildChatSection } from "@/components/guilds/guild-chat-section";
-import { gameAvatars } from "@/lib/game-looks";
+import { gameLooks } from "@/lib/game-looks";
+import { PlayerName } from "@/components/shop/player-name";
 
 type Props = PageProps<"/[lang]/guilds/[tag]">;
 
@@ -63,7 +64,7 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
   const tierInfo = tiers.get(guild.id) ?? { tier: 3, limit: 30 };
   const limit = tierInfo.limit;
   const myGuild = user ? (await guildTagsFor([user.id])).get(user.id) ?? null : null;
-  const avatars = await gameAvatars(roster.map((m) => m.user_id));
+  const avatars = await gameLooks(roster.map((m) => m.user_id));
   const me = user ? roster.find((m) => m.user_id === user.id) ?? null : null;
   const isLeader = me?.role === "leader";
   const renameAt = renameAvailableAt(guild.name_changed_at);
@@ -178,11 +179,11 @@ async function Content({ locale, dict, params, searchParams }: { locale: Locale;
             return (
               <li key={m.user_id} className={cn("flex flex-wrap items-center gap-3 border-b border-border/70 px-4 py-3 last:border-b-0", user?.id === m.user_id && "bg-accent-soft")}>
                 <span className="w-6 text-center text-sm font-black text-subtle">{i + 1}</span>
-                <Avatar url={m.avatar_url} game={avatars.get(m.user_id)} name={m.username} size={40} />
+                <Avatar url={m.avatar_url} game={avatars.get(m.user_id)?.avatar} name={m.username} size={40} />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 font-semibold">
                     <Link href={withLocale(locale, `/u/${encodeURIComponent(m.username)}`)} className="truncate hover:text-accent-hover hover:underline">
-                      {m.username}
+                      <PlayerName name={m.username} color={avatars.get(m.user_id)?.nameColor} />
                     </Link>
                     <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-bold uppercase", m.role === "leader" ? "bg-amber-400/20 text-amber-600 dark:text-amber-300" : m.role === "officer" ? "bg-blue-500/20 text-blue-600 dark:text-blue-300" : "bg-surface-3 text-muted")}>
                       {m.role === "leader" ? <Icon name="crown" size={14} className="mr-1" /> : null}

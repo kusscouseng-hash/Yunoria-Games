@@ -23,6 +23,7 @@ import { FriendButton } from "@/components/friends/friend-button";
 import { getCurrentUser } from "@/lib/auth/session";
 import { bannerStyle } from "@/lib/shop";
 import { ShareButton } from "@/components/shop/share-button";
+import { PlayerName } from "@/components/shop/player-name";
 
 type Params = PageProps<"/[lang]/u/[username]">["params"];
 
@@ -82,7 +83,9 @@ async function Profile({ locale, dict, params }: { locale: Locale; dict: Diction
           </FramedAvatar>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-2xl font-black">{p.username}</h1>
+              <h1 className="truncate text-2xl font-black">
+                <PlayerName name={p.username} color={game?.name_color} />
+              </h1>
               <UserBadge isOwner={p.is_owner} role={p.role} t={dict.badges} />
               <GameTitle
                 id={(game as { title?: string | null } | null)?.title}

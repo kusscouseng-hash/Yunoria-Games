@@ -209,6 +209,19 @@ async function AccountDetails({
         <BadgesCard userId={user.id} dict={dict} />
       </Suspense>
 
+      {/* Jahresrückblick */}
+      <Link
+        href={withLocale(locale, "/wrapped")}
+        className="mt-6 flex items-center gap-4 rounded-2xl bg-gradient-to-r from-violet-600 via-pink-500 to-amber-400 p-5 text-white shadow-lg transition-transform hover:scale-[1.01]"
+      >
+        <span className="text-4xl" aria-hidden="true">🎉</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-black">{dict.wrapped.nav}</span>
+          <span className="block text-sm font-semibold text-white/90">{dict.wrapped.bannerText}</span>
+        </span>
+        <span className="rounded-full bg-white px-4 py-2 text-sm font-black text-violet-700">{dict.wrapped.open}</span>
+      </Link>
+
       {/* Freunde einladen */}
       <Suspense fallback={null}>
         <InviteCard username={user.username} locale={locale} dict={dict} />

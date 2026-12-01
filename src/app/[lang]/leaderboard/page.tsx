@@ -20,6 +20,7 @@ import { getPlayerBoard, toPeriod, warmBoards, PERIODS, type Period } from "@/li
 import { Icon } from "@/components/ui/icon";
 import { FramedAvatar, GameTitle } from "@/components/engage/framed-avatar";
 import { WeekChampions } from "@/components/engage/week-champions";
+import { PlayerName } from "@/components/shop/player-name";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getDictionary();
@@ -128,7 +129,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
                       key: r.user_id,
                       place: Number(r.place),
                       href: x.href,
-                      name: r.username,
+                      name: <PlayerName name={r.username} color={looks[r.user_id]?.nameColor} />,
                       picture: (
                         <FramedAvatar frame={looks[r.user_id]?.frame} size={84}>
                           <Avatar url={r.avatar_url} game={looks[r.user_id]?.avatar} name={r.username} size={84} className="border-0" />
@@ -166,7 +167,7 @@ async function Board({ locale, dict, searchParams }: { locale: Locale; dict: Dic
                               <Avatar url={r.avatar_url} game={looks[r.user_id]?.avatar} name={r.username} size={40} className={looks[r.user_id]?.frame && looks[r.user_id]?.frame !== "none" ? "border-0" : undefined} />
                             </FramedAvatar>
                           }
-                          name={r.username}
+                          name={<PlayerName name={r.username} color={looks[r.user_id]?.nameColor} />}
                           badge={
                             <>
                               {isMe && <span className="rounded bg-accent px-1.5 text-[10px] font-bold uppercase text-white">{t.you}</span>}

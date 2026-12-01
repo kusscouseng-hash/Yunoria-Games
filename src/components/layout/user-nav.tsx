@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import Link from "next/link";
 import { ActivityPing } from "./activity-ping";
 import { ButtonLink } from "@/components/ui/button";
@@ -9,7 +12,7 @@ import { LevelUpWatcher } from "@/components/engage/level-up";
 import type { ComponentProps } from "react";
 import { FramedAvatar } from "@/components/engage/framed-avatar";
 
-type Props = { locale: Locale; loginLabel: string; accountLabel: string; levelUpLabels?: ComponentProps<typeof LevelUpWatcher>["labels"] };
+type Props = { locale: Locale; loginLabel: string; accountLabel: string; levelUpLabels?: ComponentProps<typeof LevelUpWatcher>["labels"]; dict?: Dictionary };
 
 /** Anmelde-Button (Platzhalter während die Sitzung geprüft wird). */
 export function LoginButton({ locale, loginLabel }: Pick<Props, "locale" | "loginLabel">) {
@@ -26,7 +29,7 @@ export function LoginButton({ locale, loginLabel }: Pick<Props, "locale" | "logi
 }
 
 /** Zeigt den angemeldeten Nutzer oder den Anmelde-Button. Liest Cookies → nur in <Suspense>. */
-export async function UserNav({ locale, loginLabel, accountLabel, levelUpLabels }: Props) {
+export async function UserNav({ locale, loginLabel, accountLabel, levelUpLabels, dict }: Props) {
   const user = await getCurrentUser();
   if (!user) return <LoginButton locale={locale} loginLabel={loginLabel} />;
 
@@ -46,6 +49,11 @@ export async function UserNav({ locale, loginLabel, accountLabel, levelUpLabels 
             <path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59l-.9 7.2A2.5 2.5 0 0 0 4.28 18.6c.8 0 1.53-.43 1.9-1.13L7 16h10l.82 1.47a2.17 2.17 0 0 0 4.05-1.41l-.9-7.47A4 4 0 0 0 17.32 5Z" />
           </svg>
         </Link>
+      )}
+      {dict && (
+        <Suspense fallback={null}>
+          <NotificationBell locale={locale} dict={dict} />
+        </Suspense>
       )}
     <Link
       href={withLocale(locale, "/account")}

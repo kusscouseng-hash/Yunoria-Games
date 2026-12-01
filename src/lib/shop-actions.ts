@@ -33,6 +33,14 @@ export async function equipBanner(id: string): Promise<{ ok: boolean; error?: Sh
   return { ok: true };
 }
 
+export async function equipNameColor(id: string): Promise<{ ok: boolean; error?: ShopError }> {
+  if (!/^[a-z]{1,20}$/.test(id)) return { ok: false, error: "generic" };
+  const { error } = await (await createClient()).rpc("set_game_name_color", { p_id: id });
+  if (error) return { ok: false, error: why(error.message) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
 export async function claimPass(): Promise<{ coins: number; items: string[] } | null> {
   const { data, error } = await (await createClient()).rpc("claim_pass");
   if (error) return null;

@@ -74,6 +74,7 @@ export type GameProfileRow = {
   coins?: number;
   avatar?: unknown;
   banner?: string;
+  name_color?: string;
 };
 export type GameBestScoreRow = { user_id: string; game: string; score: number; achieved_at: string };
 export type GameScoreEventRow = { id: number; user_id: string; game: string; score: number; duration_ms: number; xp: number; created_at: string };
@@ -395,6 +396,13 @@ export type Database = {
       buy_item: { Args: { p_id: string }; Returns: unknown };
       my_shop: { Args: Record<string, never>; Returns: unknown };
       set_game_avatar: { Args: { p: unknown }; Returns: undefined };
+      year_review: { Args: { p_year: number }; Returns: unknown };
+      share_year_review: { Args: { p_year: number }; Returns: undefined };
+      year_review_shared: { Args: { p_username: string; p_year: number }; Returns: unknown };
+      admin_game_quality: { Args: { p_min: number }; Returns: unknown };
+      my_notifications: { Args: Record<string, never>; Returns: unknown };
+      mark_notifications_seen: { Args: Record<string, never>; Returns: undefined };
+      set_game_name_color: { Args: { p_id: string }; Returns: undefined };
       set_game_banner: { Args: { p_id: string }; Returns: undefined };
       ensure_week_champions: { Args: Record<string, never>; Returns: undefined };
       champion_stats: { Args: { p_user: string }; Returns: unknown };

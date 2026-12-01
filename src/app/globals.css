@@ -483,3 +483,22 @@ html[data-game-fs] body::after {
   height: 100dvh;
   overflow: hidden;
 }
+
+/* Namensfarben aus dem Shop */
+.name-gradient {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  background-size: 200% 100%;
+  font-weight: 800;
+}
+.name-glow {
+  font-weight: 800;
+  text-shadow: 0 0 6px var(--glow), 0 0 14px color-mix(in srgb, var(--glow) 60%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .name-gradient { animation: name-shift 4s linear infinite; }
+  .name-glow { animation: name-pulse 2.2s ease-in-out infinite; }
+}
+@keyframes name-shift { to { background-position: 200% 0; } }
+@keyframes name-pulse { 50% { text-shadow: 0 0 2px var(--glow); } }

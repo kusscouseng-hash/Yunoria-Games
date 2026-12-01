@@ -59,7 +59,7 @@ export async function SiteHeader() {
           </div>
           <ThemeToggle toDark={dict.nav.darkMode} toLight={dict.nav.lightMode} />
           <Suspense fallback={<LoginButton locale={locale} loginLabel={dict.nav.login} />}>
-            <UserNav locale={locale} loginLabel={dict.nav.login} accountLabel={dict.auth.userMenu} levelUpLabels={dict.engage.levelUp} />
+            <UserNav locale={locale} loginLabel={dict.nav.login} accountLabel={dict.auth.userMenu} levelUpLabels={dict.engage.levelUp} dict={dict} />
           </Suspense>
         </div>
       </div>

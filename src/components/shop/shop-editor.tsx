@@ -6,6 +6,7 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import {
   buyItem,
   equipBanner,
+  equipNameColor,
   saveAvatar,
   type ShopError,
 } from "@/lib/shop-actions";
@@ -25,6 +26,7 @@ import {
 } from "@/lib/shop";
 import { cn } from "@/lib/cn";
 import { GameAvatar } from "./game-avatar";
+import { PlayerName } from "./player-name";
 import { Avatar } from "@/components/community/avatar";
 
 type Labels = Dictionary["shop"];
@@ -32,8 +34,7 @@ const AVATAR_KINDS = ["hair", "eyes", "hat", "glasses", "extra"] as const;
 type AvatarKind = (typeof AVATAR_KINDS)[number];
 // Baukasten aus → nur Hintergründe und Eis
 const TABS: ItemKind[] = AVATAR_BUILDER
-  ? ["hair", "eyes", "hat", "glasses", "extra", "banner", "freeze"]
-  : ["banner", "freeze"];
+  ? ["hair", "eyes", "hat", "glasses", "extra", "banner", "namecolor", "freeze"] : ["banner", "namecolor", "freeze"];
 
 /** Shop + Avatar-Baukasten: anprobieren, kaufen, speichern. Preise und Besitz kommen vom Server. */
 export function ShopEditor({
@@ -92,14 +93,17 @@ export function ShopEditor({
       router.refresh();
     });
   }
-  function banner(id: string) {
+  // Hintergrund oder Namensfarbe benutzen (sofort gespeichert)
+  function banner(id: string, kind: "banner" | "namecolor" = "banner") {
     start(async () => {
-      const r = await equipBanner(id);
+      const r = kind === "banner" ? await equipBanner(id) : await equipNameColor(id);
       if (!r.ok) return err(r.error);
-      setState((s) => ({ ...s, banner: id }));
+      setState((s) => (kind === "banner" ? { ...s, banner: id } : { ...s, name_color: id }));
       router.refresh();
     });
   }
+  const equipKind = tab === "namecolor" ? "namecolor" : "banner";
+  const equipped = tab === "namecolor" ? (state.name_color ?? "none") : state.banner;
 
   const bg = bannerStyle(state.banner);
   return (
@@ -127,6 +131,9 @@ export function ShopEditor({
                 />
               )}
             </span>
+            <p className="mt-2 text-lg">
+              <PlayerName name={username} color={state.name_color} />
+            </p>
             <p
               className="mt-3 rounded-full bg-amber-400/20 px-4 py-1 text-sm font-black text-amber-700 dark:text-amber-300"
               data-testid="coins"
@@ -290,17 +297,21 @@ export function ShopEditor({
                 }
               />
             )}
-            {tab === "banner" && (
+            {(tab === "banner" || tab === "namecolor") && (
               <ItemCard
                 title={name("none")}
-                active={state.banner === "none"}
-                onClick={() => banner("none")}
+                active={equipped === "none"}
+                onClick={() => banner("none", equipKind)}
                 picture={
-                  <span className="block h-[88px] w-full rounded-lg bg-surface-3" />
+                  tab === "banner" ? (
+                    <span className="block h-[88px] w-full rounded-lg bg-surface-3" />
+                  ) : (
+                    <span className="flex h-[88px] w-full items-center justify-center rounded-lg bg-surface-2 text-lg font-bold">{username}</span>
+                  )
                 }
                 status={
                   <span className="text-xs font-bold text-subtle">
-                    {state.banner === "none" ? labels.inUse : labels.free}
+                    {equipped === "none" ? labels.inUse : labels.free}
                   </span>
                 }
               />
@@ -309,16 +320,16 @@ export function ShopEditor({
               const usable = canUse(state, it.id);
               const special = SPECIAL_SOURCE[it.id];
               const levelOk = state.level >= it.min_level || state.admin;
-              const isBanner = tab === "banner";
+              const isBanner = tab === "banner" || tab === "namecolor";
               const active = isBanner
-                ? state.banner === it.id
+                ? equipped === it.id
                 : draft[tab as AvatarKind] === it.id;
               const status = usable ? (
                 isBanner ? (
                   <button
                     type="button"
                     disabled={pending || active}
-                    onClick={() => banner(it.id)}
+                    onClick={() => banner(it.id, equipKind)}
                     className="h-8 rounded-full bg-accent px-3 text-xs font-black text-white disabled:bg-surface-3 disabled:text-subtle"
                   >
                     {active ? labels.inUse : labels.useBanner}
@@ -361,7 +372,11 @@ export function ShopEditor({
                       : () => setDraft({ ...draft, [tab]: it.id })
                   }
                   picture={
-                    isBanner ? (
+                    tab === "namecolor" ? (
+                      <span className="flex h-[88px] w-full items-center justify-center overflow-hidden rounded-lg bg-surface-2 px-1 text-lg">
+                        <PlayerName name={username} color={it.id} className="truncate" />
+                      </span>
+                    ) : isBanner ? (
                       <span
                         className="block h-[88px] w-full rounded-lg"
                         style={{ background: bannerStyle(it.id) ?? undefined }}

@@ -7,13 +7,14 @@ import { cn } from "@/lib/cn";
  * Teilen mit fertigem Bild: Handy → Teilen-Menü mit Bild; sonst Link teilen;
  * am PC ohne Teilen-Funktion → Bild herunterladen und Link kopieren.
  */
-export function ShareButton({ imagePath, pagePath, text, labels, className }: { imagePath: string; pagePath: string; text: string; labels: { share: string; saved: string }; className?: string }) {
+export function ShareButton({ imagePath, pagePath, text, labels, className, prepare }: { imagePath: string; pagePath: string; text: string; labels: { share: string; saved: string }; className?: string; prepare?: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   async function share() {
     setBusy(true);
     const url = new URL(pagePath, window.location.origin).toString();
     try {
+      if (prepare) await prepare(); // z. B. Jahresrückblick zum Teilen freigeben
       const blob = await (await fetch(imagePath)).blob();
       const file = new File([blob], "yunoria-games.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) {

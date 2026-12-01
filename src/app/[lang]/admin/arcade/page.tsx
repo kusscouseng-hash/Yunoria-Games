@@ -104,6 +104,9 @@ async function AdminBody({ locale, searchParams }: { locale: Locale; searchParam
         <ReportsPanel locale={locale} />
       </Suspense>
       <Suspense fallback={null}>
+        <QualityPanel locale={locale} />
+      </Suspense>
+      <Suspense fallback={null}>
         <ChatReportsPanel />
       </Suspense>
       <Suspense fallback={null}>
@@ -519,6 +522,75 @@ async function StatsPanel({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ol>
+        </div>
+      )}
+    </section>
+  );
+}
+
+type QualityRow = { key: string; openers: number; stayers: number; engaged: number; quit: number; avg_minutes: number };
+
+/** Qualitäts-Erkennung: Spiele, die fast alle sofort wieder verlassen (und die beliebtesten) */
+async function QualityPanel({ locale }: { locale: Locale }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_game_quality", { p_min: 8 });
+  if (error || !data) return null;
+  const q = data as { worst: QualityRow[]; best: QualityRow[]; games: number };
+  const catalogs = await Promise.all(activeSources().map((s) => providerCatalog(s)));
+  const byKey = new Map(catalogs.flat().map((g) => [g.id.toLowerCase(), g]));
+  const Row = ({ r, bad }: { r: QualityRow; bad: boolean }) => {
+    const g = byKey.get(r.key);
+    return (
+      <li className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-2.5">
+        {g ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Vorschaubild vom Anbieter
+          <img src={g.banner} alt="" className="h-10 w-14 rounded-lg object-cover" />
+        ) : (
+          <span className="h-10 w-14 rounded-lg bg-surface-3" />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold">{g?.title ?? r.key}</p>
+          <p className="text-xs text-muted">
+            {r.openers} geöffnet · {r.stayers} ≥ 1 Min. · {r.engaged} ≥ 5 Min. · Ø {r.avg_minutes} Min.
+          </p>
+        </div>
+        <span className={cn("rounded-full px-2.5 py-1 text-xs font-black", bad ? "bg-red-500/15 text-red-600 dark:text-red-300" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300")}>
+          {bad ? `${r.quit}% weg` : `Ø ${r.avg_minutes} Min.`}
+        </span>
+        <a href={withLocale(locale, `/arcade/${g?.id ?? r.key}`)} target="_blank" rel="noopener" className="flex h-9 items-center rounded-lg bg-surface-2 px-3 text-sm font-semibold hover:bg-surface-3">
+          Testen
+        </a>
+        {bad && g && g.source !== "cm" && (
+          <form action={toggleHidden}>
+            <input type="hidden" name="source" value={g.source} />
+            <input type="hidden" name="id" value={g.id} />
+            <input type="hidden" name="mode" value="hide" />
+            <button type="submit" className="h-9 rounded-lg border border-border-strong px-3 text-sm font-bold text-muted hover:text-foreground">
+              Verstecken
+            </button>
+          </form>
+        )}
+      </li>
+    );
+  };
+  return (
+    <section className="rounded-2xl border border-border bg-surface-2/40 p-4">
+      <h2 className="text-lg font-black">Qualitäts-Check</h2>
+      <p className="mt-0.5 text-sm text-muted">
+        Verglichen wird, wie viele angemeldete Spieler ein Spiel geöffnet und wie viele mindestens 1 Minute gespielt haben. Gezählt werden Spiele ab 8 Spielern ({q.games} bisher).
+      </p>
+      {q.games === 0 ? (
+        <p className="mt-3 text-sm text-subtle">Noch zu wenig Spieler für eine Auswertung – das füllt sich nach dem Start von selbst.</p>
+      ) : (
+        <div className="mt-3 grid gap-4 lg:grid-cols-2">
+          <div>
+            <h3 className="mb-2 text-sm font-black text-red-600 dark:text-red-300">Werden sofort verlassen ({q.worst.length})</h3>
+            {q.worst.length === 0 ? <p className="text-sm text-subtle">Keine – super!</p> : <ul className="flex flex-col gap-2">{q.worst.map((r) => <Row key={r.key} r={r} bad />)}</ul>}
+          </div>
+          <div>
+            <h3 className="mb-2 text-sm font-black text-emerald-700 dark:text-emerald-300">Am längsten gespielt</h3>
+            <ul className="flex flex-col gap-2">{q.best.map((r) => <Row key={r.key} r={r} bad={false} />)}</ul>
+          </div>
         </div>
       )}
     </section>

@@ -13,7 +13,7 @@ export const AVATAR_BUILDER = false;
 /** Arten, die zum Avatar gehören (bei ausgeschaltetem Baukasten im Shop versteckt) */
 export const AVATAR_ITEM_KINDS = ["hair", "eyes", "hat", "glasses", "extra"] as const;
 
-export const ITEM_KINDS = ["hair", "eyes", "hat", "glasses", "extra", "banner", "freeze"] as const;
+export const ITEM_KINDS = ["hair", "eyes", "hat", "glasses", "extra", "banner", "namecolor", "freeze"] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
 
 export type ShopItem = { id: string; kind: ItemKind; price: number | null; min_level: number };
@@ -25,6 +25,7 @@ export type ShopState = {
   admin: boolean;
   avatar: AvatarCfg | null;
   banner: string;
+  name_color?: string;
   items: ShopItem[];
 };
 
@@ -48,7 +49,7 @@ export type AvatarCfg = {
 
 export const DEFAULT_AVATAR: AvatarCfg = { skin: 1, hairColor: 1, bg: 1, mouth: 0, hair: "short", eyes: "dots", hat: "none", glasses: "none", extra: "none" };
 
-const IDS: Record<Exclude<ItemKind, "banner" | "freeze">, readonly string[]> = {
+const IDS: Record<Exclude<ItemKind, "banner" | "freeze" | "namecolor">, readonly string[]> = {
   hair: ["none", "short", "long", "bob", "bald", "sidepart", "spiky", "curly", "ponytail", "bun", "twintails", "mohawk", "afro"],
   eyes: ["dots", "happy", "sleepy", "wink", "sparkle", "stars"],
   hat: ["none", "cap", "beanie", "bow", "headphones", "catears", "wizard", "crown"],
@@ -91,6 +92,23 @@ export const BANNERS: Record<string, string> = {
 export function bannerStyle(id: string | null | undefined): string | null {
   return id && id !== "none" ? (BANNERS[id] ?? null) : null;
 }
+
+/** Namensfarben: Farbe, Farbverlauf oder leuchtend */
+export const NAME_COLORS: Record<string, { color?: string; gradient?: string; glow?: string }> = {
+  cred: { color: "#ef4444" },
+  corange: { color: "#f97316" },
+  cgold: { color: "#d4a017" },
+  cgreen: { color: "#16a34a" },
+  cteal: { color: "#0d9488" },
+  cblue: { color: "#2563eb" },
+  cpurple: { color: "#9333ea" },
+  cpink: { color: "#db2777" },
+  csunset: { gradient: "linear-gradient(90deg, #f97316, #ec4899, #8b5cf6)" },
+  cocean: { gradient: "linear-gradient(90deg, #06b6d4, #2563eb, #4f46e5)" },
+  ccandy: { gradient: "linear-gradient(90deg, #ec4899, #a855f7, #06b6d4)" },
+  crainbow: { gradient: "linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #a855f7)" },
+  cneon: { color: "#22d3ee", glow: "#22d3ee" },
+};
 
 /** Artikel, die man nur über den Saison-Pass bzw. als Wochen-Champion bekommt */
 export const SPECIAL_SOURCE: Record<string, "pass" | "champion"> = { crown: "pass", pixel: "pass", cosmos: "pass", champion: "champion" };

@@ -29,7 +29,9 @@ import { createClient } from "@/lib/supabase/server";
 import type { GuildColor } from "@/lib/supabase/database.types";
 import { Icon } from "@/components/ui/icon";
 import { FramedAvatar } from "@/components/engage/framed-avatar";
-import { gameAvatars } from "@/lib/game-looks";
+import { gameLooks } from "@/lib/game-looks";
+import { PlayerName } from "@/components/shop/player-name";
+import { WrappedBanner } from "@/components/wrapped/wrapped-banner";
 
 export default async function HomePage() {
   const { locale, dict } = await getDictionary();
@@ -50,6 +52,9 @@ export default async function HomePage() {
       </Suspense>
       <Suspense fallback={null}>
         <ContinueCard locale={locale} dict={dict} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <WrappedBanner locale={locale} dict={dict} />
       </Suspense>
       <Suspense fallback={null}>
         <EventCard locale={locale} dict={dict} />
@@ -500,7 +505,7 @@ async function TopPlayers({
     p_limit: 5,
   });
   const rows = data ?? [];
-  const avatars = await gameAvatars(rows.map((r) => r.user_id));
+  const avatars = await gameLooks(rows.map((r) => r.user_id));
   return (
     <div className="rounded-2xl border border-border bg-surface p-5">
       <h2 className="text-lg font-black">{t.topPlayers}</h2>
@@ -520,10 +525,8 @@ async function TopPlayers({
                 <span className="w-6 text-sm font-black text-subtle">
                   {r.place}
                 </span>
-                <Avatar url={r.avatar_url} game={avatars.get(r.user_id)} name={r.username} size={34} />
-                <span className="flex-1 truncate font-semibold">
-                  {r.username}
-                </span>
+                <Avatar url={r.avatar_url} game={avatars.get(r.user_id)?.avatar} name={r.username} size={34} />
+                <PlayerName name={r.username} color={avatars.get(r.user_id)?.nameColor} className="flex-1 truncate font-semibold" />
                 <span className="text-sm font-bold tabular-nums">
                   {r.xp} XP
                 </span>

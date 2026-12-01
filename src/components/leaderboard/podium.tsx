@@ -6,7 +6,7 @@ export type PodiumEntry = {
   key: string;
   place: number;
   href: string;
-  name: string;
+  name: React.ReactNode;
   /** Bild (Avatar/Emblem) – fertig gerendert */
   picture: React.ReactNode;
   /** Abzeichen unter dem Namen (Rang, Gilden-Kürzel …) */
