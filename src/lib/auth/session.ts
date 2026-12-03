@@ -47,23 +47,21 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (error || !data?.claims?.sub) return null;
 
   const userId = data.claims.sub;
-  const { data: profile } = await supabase
-    .from("profiles")
-    // "*" statt fester Spalten: funktioniert auch, bevor neue Spalten per Migration dazukommen
-    .select("*")
-    .eq("id", userId)
-    .single();
+  // Alle Abfragen gleichzeitig (statt nacheinander) – spart Wartezeit beim Laden der Seite.
+  // "*" statt fester Spalten: funktioniert auch, bevor neue Spalten per Migration dazukommen
+  const [{ data: profile }, { data: perSystem, error: sysErr }, { data: game }] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", userId).single(),
+    supabase.from("profile_system_xp").select("rank_system, xp").eq("user_id", userId),
+    supabase.from("game_profiles").select("*").eq("user_id", userId).maybeSingle(),
+  ]);
 
   if (!profile) return null;
 
   const systemXp: Record<RankSystemId, number> = { hunter: 0, cultivation: 0, mage: 0, knight: 0 };
-  const { data: perSystem, error: sysErr } = await supabase.from("profile_system_xp").select("rank_system, xp").eq("user_id", userId);
   if (sysErr) systemXp[profile.rank_system] = profile.total_xp; // Migration noch nicht ausgeführt: alles im aktuellen System
   else for (const r of perSystem ?? []) systemXp[r.rank_system] = r.xp;
 
-  // Spiele-Profil (fehlt, solange die Migration noch nicht lief oder noch nie gespielt wurde)
-  // "*": funktioniert auch, bevor Rahmen/Titel per Migration dazukommen
-  const { data: game } = await supabase.from("game_profiles").select("*").eq("user_id", userId).maybeSingle();
+  // Spiele-Profil fehlt, solange noch nie gespielt wurde → Standardwerte
 
   return {
     id: userId,

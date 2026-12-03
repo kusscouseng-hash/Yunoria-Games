@@ -7,6 +7,7 @@ import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { sidebarGroups } from "./sidebar";
 import { LoginButton, UserNav } from "./user-nav";
+import { AuthFallback } from "./auth-fallback";
 import { Icon } from "@/components/ui/icon";
 import { ThemeToggle } from "./theme-toggle";
 import { SearchBox } from "./search-box";
@@ -58,7 +59,7 @@ export async function SiteHeader() {
             <CloakButton labels={dict.engage.cloak} />
           </div>
           <ThemeToggle toDark={dict.nav.darkMode} toLight={dict.nav.lightMode} />
-          <Suspense fallback={<LoginButton locale={locale} loginLabel={dict.nav.login} />}>
+          <Suspense fallback={<AuthFallback guest={<LoginButton locale={locale} loginLabel={dict.nav.login} />} />}>
             <UserNav locale={locale} loginLabel={dict.nav.login} accountLabel={dict.auth.userMenu} levelUpLabels={dict.engage.levelUp} dict={dict} />
           </Suspense>
         </div>
